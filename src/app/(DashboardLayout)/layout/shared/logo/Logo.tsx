@@ -26,7 +26,7 @@ export default function Logo() {
           />
         ) : (
           <Image
-            src={"/images/logos/logo-dark.svg"}
+            src={"/images/logos/robocare.jpg"}
             alt="logo"
             height={customizer.TopbarHeight}
             width={174}
@@ -41,7 +41,7 @@ export default function Logo() {
     <LinkStyled href="/">
       {customizer.activeMode === "dark" ? (
         <Image
-          src="/images/logos/logo-light-rtl.svg"
+          src="/images/logos/robocare.jpg"
           alt="logo"
           height={customizer.TopbarHeight}
           width={174}
