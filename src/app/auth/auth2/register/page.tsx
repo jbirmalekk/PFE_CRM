@@ -110,7 +110,7 @@ export default function Register2() {
                         fontWeight="500"
                         sx={{
                           textDecoration: "none",
-                          color: "primary.main",
+                          color: "success.main",
                         }}
                       >
                         Sign In
