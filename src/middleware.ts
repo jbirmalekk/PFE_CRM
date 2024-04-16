@@ -8,6 +8,7 @@ export function middleware(request: NextRequest) {
   const token = request.cookies.get('token')?.value
 
   console.log("token:", token)
+  console.log("token:", token)
 
   if (!token && !request.nextUrl.pathname.startsWith('/auth')) {
     console.log("Redirecting to home page...")
