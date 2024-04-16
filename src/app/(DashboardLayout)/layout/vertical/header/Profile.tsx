@@ -8,8 +8,10 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 import Menu from '@mui/material/Menu';
 import Typography from '@mui/material/Typography';
 import { Icon } from "@iconify/react";
-
+import Cookies from 'js-cookie';
 import { Stack } from "@mui/system";
+import { useRouter } from 'next/navigation'
+import { SyntheticEvent } from 'react';
 
 const profile = [
   {
@@ -36,6 +38,21 @@ const profile = [
 ];
 
 const Profile = () => {
+  const router = useRouter();
+
+
+  const handleSubmit = async (e: SyntheticEvent) => {
+    e.preventDefault();
+    try {
+      // Supprimer le token des cookies
+      Cookies.remove('token');
+      console.log('Token supprimé des cookies');
+      // Rediriger vers la page de connexion ou une autre page appropriée
+      router.push('/auth/auth2/login');
+    } catch (error) {
+      console.error('Erreur lors de la suppression du token des cookies', error);
+    }
+  }
 
   const lgUp = useMediaQuery((theme: any) => theme.breakpoints.up("lg"));
 
@@ -171,11 +188,14 @@ const Profile = () => {
         ))}
         <Box mt={2}>
           <Button
-            href="/auth/auth1/login"
+            href="/auth/auth2/login"
             variant="contained"
             color="primary"
-            component={Link}
             fullWidth
+            type="submit"
+            style={{backgroundColor: 'green'}}
+            onClick={handleSubmit}
+        
           >
             Log out
           </Button>
