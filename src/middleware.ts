@@ -5,18 +5,19 @@ import {  type NextRequest } from 'next/server'
 export function middleware(request: NextRequest) {
   console.log("Running middleware function...")
 
-  const currentUser = request.cookies.get('currentUser')?.value
+  const token = request.cookies.get('token')?.value
 
-  console.log("currentUser:", currentUser)
+  console.log("token:", token)
 
-  if (currentUser && !request.nextUrl.pathname.startsWith('/')) {
+  if (!token && !request.nextUrl.pathname.startsWith('/auth')) {
     console.log("Redirecting to home page...")
-    return Response.redirect(new URL('/', request.url))
+    return Response.redirect(new URL('/auth/auth2/login', request.url))
+
   }
 
-  if (!currentUser && !request.nextUrl.pathname.startsWith('/auth/auth2/login')) {
+  if (token && request.nextUrl.pathname.startsWith('/auth')) {
     console.log("Redirecting to login page...")
-    return Response.redirect(new URL('/auth/auth2/login', request.url))
+    return Response.redirect(new URL('/', request.url))
   }
 
   console.log("Middleware function completed.")
