@@ -58,7 +58,7 @@ const AuthLogin = ({ title, subtitle, subtext }: loginType) => {
       if (response.status === 201) {
         const token = response.data.token;
         // Sauvegarde du token dans un cookie
-        Cookies.set('token', token, { expires: 7 }); // Le token expirera après 7 jours
+        Cookies.set('token', token, { expires: 1 }); // Le token expirera après 1 jour
         // Log the token to the console
         console.log('Token retrieved after login:', token);
 
