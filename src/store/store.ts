@@ -13,24 +13,16 @@ import ContactsReducer from "./apps/contacts/ContactSlice";
 import UserProfileReducer from "./apps/userProfile/UserProfileSlice";
 import UserProfile2Reducer from "./apps/userProfile/UserProfileSlice2";
 import BlogReducer from "./apps/blog/BlogSlice";
+import AuthReducer  from "./apps/user/AuthSlice";
+import UserReducer from "./apps/user/UserSlice";
+import storage from 'redux-persist/lib/storage';
+import { persistStore, persistReducer } from 'redux-persist';
 
-export const store = configureStore({
-  reducer: {
-    counter: counterReducer,
-    customizer: CustomizerReducer,
-    ecommerceReducer: EcommerceReducer,
-    ecommerce2Reducer: Ecommerce2Reducer,
-    chatReducer: ChatsReducer,
-    emailReducer: EmailReducer,
-    notesReducer: NotesReducer,
-    contactsReducer: ContactsReducer,
-    ticketReducer: TicketReducer,
-    userpostsReducer: UserProfileReducer,
-    userpostsReducer2: UserProfile2Reducer,
-    blogReducer: BlogReducer,
-  },
-  devTools: process.env.NODE_ENV !== "production",
-});
+
+const persistConfig = {
+  key: 'root',
+  storage,
+};
 
 const rootReducer = combineReducers({
   counter: counterReducer,
@@ -45,8 +37,36 @@ const rootReducer = combineReducers({
   userpostsReducer: UserProfileReducer,
   userpostsReducer2: UserProfile2Reducer,
   blogReducer: BlogReducer,
+  authReducer : AuthReducer,
+  userReducer : UserReducer,
 });
 
+
+const persistedReducer = persistReducer(persistConfig, AuthReducer);
+
+export const store = configureStore({
+  reducer: {
+    // reducer: persistedReducer,
+    counter: counterReducer,
+    customizer: CustomizerReducer,
+    ecommerceReducer: EcommerceReducer,
+    ecommerce2Reducer: Ecommerce2Reducer,
+    chatReducer: ChatsReducer,
+    emailReducer: EmailReducer,
+    notesReducer: NotesReducer,
+    contactsReducer: ContactsReducer,
+    ticketReducer: TicketReducer,
+    userpostsReducer: UserProfileReducer,
+    userpostsReducer2: UserProfile2Reducer,
+    blogReducer: BlogReducer,
+    authReducer : persistedReducer,
+    userReducer : UserReducer,
+  },
+  devTools: process.env.NODE_ENV !== "production",
+});
+
+
+export const persistor = persistStore(store);
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
 export type AppState = ReturnType<typeof rootReducer>;

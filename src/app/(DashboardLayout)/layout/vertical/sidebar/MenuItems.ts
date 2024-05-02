@@ -148,7 +148,7 @@ const Menuitems: MenuitemsType[] = [
   },
   {
     id: uniqueId(),
-    title: "Users v2",
+    title: "Users ",
     icon: 'user-speak-line-duotone',
     bgcolor: "success",
     href: "/apps/user-profile2/profile",
@@ -160,7 +160,7 @@ const Menuitems: MenuitemsType[] = [
       },
       {
         id: uniqueId(),
-        title: "Teams",
+        title: "list ",
         href: "/apps/user-profile2/teams",
       },
       {

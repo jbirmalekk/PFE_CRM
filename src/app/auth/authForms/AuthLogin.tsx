@@ -11,27 +11,39 @@ import CustomCheckbox from "@/app/(DashboardLayout)/components/forms/theme-eleme
 import CustomTextField from "@/app/(DashboardLayout)/components/forms/theme-elements/CustomTextField";
 import CustomFormLabel from "@/app/(DashboardLayout)/components/forms/theme-elements/CustomFormLabel";
 import AuthSocialButtons from "./AuthSocialButtons";
-import { useState } from 'react';
+import { useState,useEffect } from 'react';
 import { useRouter } from 'next/navigation'
 import React, { SyntheticEvent } from 'react';
 import axios from 'axios'
 import Snackbar from '@mui/material/Snackbar';
 import Alert from '@mui/material/Alert';
 import Cookies from 'js-cookie';
+import { useDispatch, useSelector } from 'react-redux';
+import { loginUser , selectOpenSnack, selectSnackMsg, setOpenSnack } from '@/store/apps/user/AuthSlice';
+//import { useNavigate } from "react-router-dom";
+import { RootState } from '@/store/store'
+import { useFormState } from 'react-dom';
+
 
 const AuthLogin = ({ title, subtitle, subtext }: loginType) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [emailError, setEmailError] = useState(false);
   const [passwordError, setPasswordError] = useState(false);
+  //const [openSnack, setOpenSnack] = useState(false);
   const [invalidCredentialsError, setInvalidCredentialsError] = useState(false);
-  const [openSnack, setOpenSnack] = useState(false);
-  const [snackMsg, setSnackMsg] = useState("");
+  const [snackMsg, setSnackMsg] = useState('');
   const router = useRouter();
- 
+  const dispatch = useDispatch();
+  //const navigate = useNavigate();
+  const { loading, error } = useSelector((state: RootState) => state.authReducer);
+  const openSnack = useSelector(selectOpenSnack);
 
-  const handleSubmit = async (e: SyntheticEvent) => {
-    e.preventDefault();
+  
+  
+
+  const handleSubmit = async () => {
+
 
     console.log('Submitting form with the following data:', {
       email,
@@ -43,35 +55,49 @@ const AuthLogin = ({ title, subtitle, subtext }: loginType) => {
     }
 
     try {
-      const body = JSON.stringify({
-        email,
-        password
-      });
-      const headers = { 'Content-Type': 'application/json' };
+      const resultAction = dispatch(loginUser({ email, password }))
+      const result: any = await resultAction
+      console.log('result', result)
+      
+      if (result.payload) {
+        const { firstname, lastname } = result.payload;
 
-      const response = await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/login`, body, {
-        headers: headers,
-      });
-      console.log('response', response.status);
-      const { data } = response;
-      console.log('data.status', data.status)
-      if (response.status === 201) {
-        const token = response.data.token;
-        // Sauvegarde du token dans un cookie
-        Cookies.set('token', token, { expires: 1 }); // Le token expirera après 1 jour
-        // Log the token to the console
-        console.log('Token retrieved after login:', token);
-
-        // Redirection vers la page d'accueil ou toute autre page appropriée
-        router.push('/');
+        setEmail('')
+        setPassword('')
+        console.log('result in if', result)
+        router.refresh()
+        router.push('/')
       }
 
+
+      // const body = JSON.stringify(userCredentials);
+      // const headers = { 'Content-Type': 'application/json' };
+
+      // const response = await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/login`, body, {
+      //   headers: headers,
+      // });
+      // console.log('response', response.status);
+      // const { data } = response;
+      // console.log('data.status', data.status)
+      // if (response.status === 201) {
+      //   const token = response.data.token;
+      //   // Sauvegarde du token dans un cookie
+      //   Cookies.set('token', token, { expires: 1 }); // Le token expirera après 1 jour
+      //   // Log the token to the console
+      //   console.log('Token retrieved after login:', token);
+
+      //   // Redirection vers la page d'accueil ou toute autre page appropriée
+      //   router.push('/');
+      // }
+
     } catch (error) {
-      console.error('Error during authentication:', error);
-      console.log("error")
-      setSnackMsg("Adresse email ou mot de passe incorrect.")
-      setOpenSnack(true);
+      // console.error('Error during authentication:', error);
+      // console.log("error")
+      // setSnackMsg("Adresse email ou mot de passe incorrect.")
+      // setOpenSnack(true);
+
     }
+
   };
 
   const validateForm = () => {
@@ -100,11 +126,13 @@ const AuthLogin = ({ title, subtitle, subtext }: loginType) => {
   };
 
   const handleSnackbarClose = () => {
-    setOpenSnack(false); // Ferme le Snackbar
+    dispatch(setOpenSnack({ openSnack: false, snackMsg: '' })); // Ferme le Snackbar et réinitialise le message de snack
     setEmail(''); // Réinitialise le champ email à vide
     setPassword(''); // Réinitialise le champ password à vide
+    setSnackMsg("Adresse email ou mot de passe incorrect.")
   }
   
+
 
   return (
     <>
@@ -113,6 +141,7 @@ const AuthLogin = ({ title, subtitle, subtext }: loginType) => {
         open={openSnack}
         autoHideDuration={5000}
         onClose={handleSnackbarClose}
+        
       >
         <Alert severity="error">
           {snackMsg}
@@ -186,8 +215,8 @@ const AuthLogin = ({ title, subtitle, subtext }: loginType) => {
           size="large"
           fullWidth
           type="submit"
-          style={{backgroundColor: 'green'}}
-          onClick={handleSubmit}
+          style={{ backgroundColor: 'green' }}
+          onClick={ handleSubmit}
         >
           Sign In
         </Button>
