@@ -20,7 +20,6 @@ import Alert from '@mui/material/Alert';
 import Cookies from 'js-cookie';
 import { useDispatch, useSelector } from 'react-redux';
 import { loginUser , selectOpenSnack, selectSnackMsg, setOpenSnack } from '@/store/apps/user/AuthSlice';
-//import { useNavigate } from "react-router-dom";
 import { RootState } from '@/store/store'
 import { useFormState } from 'react-dom';
 
@@ -30,18 +29,15 @@ const AuthLogin = ({ title, subtitle, subtext }: loginType) => {
   const [password, setPassword] = useState('');
   const [emailError, setEmailError] = useState(false);
   const [passwordError, setPasswordError] = useState(false);
-  //const [openSnack, setOpenSnack] = useState(false);
   const [invalidCredentialsError, setInvalidCredentialsError] = useState(false);
   const [snackMsg, setSnackMsg] = useState('');
   const router = useRouter();
   const dispatch = useDispatch();
-  //const navigate = useNavigate();
   const { loading, error } = useSelector((state: RootState) => state.authReducer);
   const openSnack = useSelector(selectOpenSnack);
 
   
   
-
   const handleSubmit = async () => {
 
 
@@ -69,32 +65,8 @@ const AuthLogin = ({ title, subtitle, subtext }: loginType) => {
         router.push('/')
       }
 
-
-      // const body = JSON.stringify(userCredentials);
-      // const headers = { 'Content-Type': 'application/json' };
-
-      // const response = await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/login`, body, {
-      //   headers: headers,
-      // });
-      // console.log('response', response.status);
-      // const { data } = response;
-      // console.log('data.status', data.status)
-      // if (response.status === 201) {
-      //   const token = response.data.token;
-      //   // Sauvegarde du token dans un cookie
-      //   Cookies.set('token', token, { expires: 1 }); // Le token expirera après 1 jour
-      //   // Log the token to the console
-      //   console.log('Token retrieved after login:', token);
-
-      //   // Redirection vers la page d'accueil ou toute autre page appropriée
-      //   router.push('/');
-      // }
-
     } catch (error) {
-      // console.error('Error during authentication:', error);
-      // console.log("error")
-      // setSnackMsg("Adresse email ou mot de passe incorrect.")
-      // setOpenSnack(true);
+    
 
     }
 
@@ -197,7 +169,7 @@ const AuthLogin = ({ title, subtitle, subtext }: loginType) => {
           </FormGroup>
           <Typography
             component={Link}
-            href="/auth/auth2/forgot-password"
+            href="/auth/forgot-password"
             fontWeight="500"
             sx={{
               textDecoration: "none",

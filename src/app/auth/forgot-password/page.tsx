@@ -5,7 +5,7 @@ import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 import Logo from "@/app/(DashboardLayout)/layout/shared/logo/Logo";
 import PageContainer from "@/app/(DashboardLayout)/components/container/PageContainer";
-import AuthForgotPassword from "../../authForms/AuthForgotPassword";
+import AuthForgotPassword from "../authForms/AuthForgotPassword";
 
 export default function ForgotPassword2() {
   return (

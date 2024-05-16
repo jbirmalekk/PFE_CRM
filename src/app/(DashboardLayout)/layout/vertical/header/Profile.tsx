@@ -82,7 +82,7 @@ const Profile = () => {
       Cookies.remove('token');
       console.log('Token supprimé des cookies');
       // Rediriger vers la page de connexion ou une autre page appropriée
-      router.push('/auth/auth2/login');
+      router.push('/auth/login');
     } catch (error) {
       console.error('Erreur lors de la suppression du token des cookies', error);
     }
@@ -125,12 +125,18 @@ const Profile = () => {
         />
 
 
-        {/* {user ?(
-        <div>
-          <h1>{user.firstName} {user.lastName}</h1>
-          {/* Autres informations sur l'utilisateur */}
-        {/* </div> */}
-        {/* )}; */} *
+              <div>
+              {fistnameState ? (
+                <>
+                  <h4>Hello,{fistnameState} {lastnameState} </h4>
+                </>
+              ) : (
+                <>
+                  {/* Vous pouvez ajouter du contenu ici pour le cas où user n'est pas défini */}
+                </>
+              )
+              }
+            </div>
 
       </Button>
       {/* ------------------------------------------- */}
@@ -223,7 +229,7 @@ const Profile = () => {
         ))}
         <Box mt={2}>
           <Button
-            //href="/auth/auth2/login"
+            //href="/auth/login"
             variant="contained"
             color="primary"
             fullWidth

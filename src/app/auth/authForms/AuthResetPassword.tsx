@@ -34,7 +34,7 @@ export default function AuthResetPassword() {
       setMessage(response.data.status);
       console.log('response', response.status)
       if (response.status === 201) {
-        router.push('/auth/auth2/login');
+        router.push('/auth/login');
       }
     } catch (error) {
       setMessage('Error occurred while resetting password. Please try again.');

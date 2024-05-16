@@ -58,7 +58,7 @@ const AuthRegister = ({ title, subtitle, subtext }: registerType) => {
       console.log('response', response.status)
       if (response.status ===201) {
       //   // Redirect the user to the login page after successful registration
-        router.push('/auth/auth2/login');
+        router.push('/auth/login');
       } else {
         const { data } = response;
         if (data.error === 'validation_error') {

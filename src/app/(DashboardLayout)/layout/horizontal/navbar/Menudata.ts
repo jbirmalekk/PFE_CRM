@@ -325,7 +325,7 @@ const Menuitems = [
               {
                 id: uniqueId(),
                 title: 'Boxed Login',
-                href: 'auth/auth2/login',
+                href: 'auth/login',
               },
             ],
           },
@@ -342,7 +342,7 @@ const Menuitems = [
               {
                 id: uniqueId(),
                 title: 'Boxed Register',
-                href: '/auth/auth2/register',
+                href: '/auth/register',
               },
             ],
           },
@@ -359,7 +359,7 @@ const Menuitems = [
               {
                 id: uniqueId(),
                 title: 'Boxed Forgot Password',
-                href: '/auth/auth2/forgot-password',
+                href: '/auth/forgot-password',
               },
             ],
           },
@@ -376,7 +376,7 @@ const Menuitems = [
               {
                 id: uniqueId(),
                 title: 'Boxed Two Steps',
-                href: '/auth/auth2/two-steps',
+                href: '/auth/two-steps',
               },
             ],
           },

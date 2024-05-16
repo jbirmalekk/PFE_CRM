@@ -13,69 +13,166 @@ import axios from 'axios'; // Import Axios
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
 import { useSelector } from "@/store/hooks";
-import{fetchUserDataById , updateUser, selectOpenSnack,setOpenSnack, selectUpdateSuccess,setUpdateSuccess, } from  '@/store/apps/user/UserSlice';
+import{ updateAdminUser,fetchUserDataById, selectOpenSnack,setOpenSnack, selectUpdateSuccess,setUpdateSuccess, } from  '@/store/apps/user/UserSlice';
 import { useDispatch } from 'react-redux';
+import Link from 'next/link';
 
-const UpdateUser = () => {
+const UpdateUser = (id: string) => {
+  const router = useRouter()
+
+  const firstname = useSelector((state => state.userReducer.firstname))
+  const lastname = useSelector((state => state.userReducer.lastname))
+  const email = useSelector((state => state.userReducer.email))
+  const position = useSelector((state => state.userReducer.position))
   
-  
-  const id = useSelector((state => state.authReducer.id))
-
-
-  const [firstnameState, setfirstnameState] = useState("")
-  const [lastnameState, setlastnameState] = useState("")
+  const [firstnameState, setFirstnameState] = useState("");
+  const [lastnameState, setLastnameState] = useState("");
   const [emailState, setEmailState] = useState("");
   const [positionState, setPositionState] = useState("");
   const [passwordState, setPasswordState] = useState(""); 
+  
   const [firstnameError, setFirstnameError] = useState(false);
   const [lastnameError, setLastnameError] = useState(false);
   const [emailError, setEmailError] = useState(false);
   const [passwordError, setPasswordError] = useState(false);
 
-  
-  const router = useRouter();
-  //const userId = router.query.userId as string; // Récupérer l'ID de l'utilisateur depuis l'URL
-  const dispatch = useDispatch();
-  const updateSuccess = useSelector(selectUpdateSuccess);
+
   const openSnack = useSelector(selectOpenSnack);
+  const updateSuccess = useSelector(selectUpdateSuccess);
+  const [snackMsg, setSnackMsg] = useState('');
+  const dispatch = useDispatch();
 
-  // Récupérer les données de l'utilisateur depuis l'état Redux
-  const { firstname, lastname, email, position } = useSelector((state) => state.userReducer);
 
-  // Mettre à jour les champs de formulaire avec les données de l'utilisateur
-  const [userData, setUserData] = useState({
-    firstname: '',
-    lastname: '',
-    email: '',
-    position: '',
-  });
-
-  // useEffect(() => {
-  //   // Récupérer les données de l'utilisateur lors du chargement du composant
-  //   dispatch(fetchUserDataById(userId));
-  // }, []);
+  useEffect(()=>{
+    if(!id)return
+    console.log('id inside update user', id)
+  },[id])
 
   useEffect(() => {
-    // Mettre à jour les données du formulaire lorsque les données de l'utilisateur sont chargées
-    setUserData({ firstname, lastname, email, position });
-  }, [firstname, lastname, email, position]);
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>)  => {
-    // Mettre à jour les données du formulaire lors de la saisie de l'utilisateur
-    const { name, value } = e.target;
-    setUserData({ ...userData, [name]: value });
-  };
-
-  const handleSubmit = (e: React.ChangeEvent<HTMLInputElement>)  => {
-    e.preventDefault();
-    // Envoyer une action Redux pour mettre à jour les données de l'utilisateur
-    dispatch(updateUser({ userData, userId }));
-  };
-
-
+    if (!id ) return;
+    const fetchUserData = async () => {
+      try {
+        const resultAction = dispatch(fetchUserDataById(id.id));
+        const result: any = await resultAction;
+      } catch (error) {
+        console.error('Failed to fetch user data:', error);
+      }
+    };
   
+    fetchUserData();
+  }, [id]);
+  
+
+  useEffect(() => {
+    if(!firstname)return
+    console.log('firstname', firstname)
+    setFirstnameState(firstname);
+  }, [firstname]);
+
+  useEffect(() => {
+    if(!lastname)return
+    setLastnameState(lastname);
+  }, [lastname]);
+
+  useEffect(() => {
+    if(!position)return
+    setPositionState(position);
+  }, [position]);
+
+  useEffect(() => {
+    if(!email)return
+    setEmailState(email);
+  }, [email]);
+ 
+
+
+
+  const handleSubmit = async () => {
+    if (!validateForm()) {
+      return;
+    }
+    
+      try {
+        await dispatch(updateAdminUser({ 
+          userId: id.id, 
+          userData: {
+            firstname: firstnameState,
+            lastname: lastnameState,
+            email: emailState,
+            position: positionState,
+            newPassword: passwordState, 
+            loading: false,
+            error: null,
+            openSnack: false,
+            snackMsg: '',
+            updateSuccess: false,
+          } 
+        }));
+        console.log('User updated successfully.');
+      } catch (error) {
+        console.error('Failed to update user:', error);
+      }
+ 
+    
+  };
+  
+  const validateForm = () => {
+    let valid = true;
+  
+    // Vérifier que le prénom contient au moins 3 caractères
+    if (firstnameState.trim().length < 3) {
+      setFirstnameError(true);
+      valid = false;
+    } else {
+      setFirstnameError(false);
+    }
+  
+    // Vérifier que le nom de famille contient au moins 3 caractères
+    if (lastnameState.trim().length < 3) {
+      setLastnameError(true);
+      valid = false;
+    } else {
+      setLastnameError(false);
+    }
+  
+    // Valider le format de l'e-mail
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(emailState)) {
+      setEmailError(true);
+      valid = false;
+    } else {
+      setEmailError(false);
+    }
+    if (passwordState.trim().length < 8) {
+      setPasswordError(true);
+      valid = false;
+    } else {
+      setPasswordError(false);
+    }
+  
+    return valid;
+  };
+  
+
+  const handleUpdateSuccessClose =()=>{
+    dispatch(setUpdateSuccess(false));
+    setPasswordState(''); 
+  
+  }
+ 
+
   return (
     <div>
+      <Snackbar
+        anchorOrigin={{ vertical: "top", horizontal: "right" }}
+        open={updateSuccess}
+        autoHideDuration={4000}
+        onClose={handleUpdateSuccessClose}
+      >
+        <Alert severity="success">
+         les informations sont modifiées avec succès
+        </Alert>
+      </Snackbar>
      {/* ------------------------------------------------------------------------------------------------ */}
       {/* Basic Checkbox */}
       {/* ------------------------------------------------------------------------------------------------ */}
@@ -83,17 +180,19 @@ const UpdateUser = () => {
         title="User Information"
         footer={
           <>
-            <Button
-              variant="contained"
-              color="error"
-              sx={{
-                mr: 1,
-              }}
-            >
-              Cancel
-            </Button>
+            <Link href="/apps/user-profile2/teams">
+              <Button
+                  variant="contained"
+                  color="error"
+                  sx={{
+                    mr: 1,
+                  }}
+                >
+                  Cancel
+                </Button>
+              </Link>
             <Button variant="contained"
-              type="submit"
+              type="submit" style={{ backgroundColor: 'green' }}
              onClick={ handleSubmit}
               color="primary">
               Update
@@ -109,8 +208,8 @@ const UpdateUser = () => {
                 <CustomFormLabel htmlFor="fname-text" >First Name</CustomFormLabel>
                 <CustomTextField id="fname-text" variant="outlined" 
                   fullWidth  
-                  value={userData.firstname}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>)=> setfirstnameState(e.target.value)}
+                  value={firstnameState}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>)=> setFirstnameState(e.target.value)}
                   InputProps={{
                   startAdornment: (
                   <InputAdornment position="start">
@@ -126,7 +225,7 @@ const UpdateUser = () => {
                 <CustomFormLabel htmlFor="position-text" >Position</CustomFormLabel>
                 <CustomTextField id="position-text" variant="outlined" 
                   fullWidth  
-                  value={userData.position}
+                  value={positionState}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>)=> setPositionState(e.target.value)}
                   InputProps={{
                   startAdornment: (
@@ -146,8 +245,8 @@ const UpdateUser = () => {
                   id="lname-text" 
                   variant="outlined" 
                   fullWidth  
-                  value={userData.lastname}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setlastnameState(e.target.value)}
+                  value={lastnameState}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLastnameState(e.target.value)}
                   InputProps={{
                   startAdornment: (
                   <InputAdornment position="start">
@@ -164,7 +263,7 @@ const UpdateUser = () => {
                  id="email-text" 
                  variant="outlined" 
                  fullWidth   
-                 value={userData.email}
+                 value={emailState}
                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmailState(e.target.value)}
                  InputProps={{
                   startAdornment: (
@@ -191,7 +290,7 @@ const UpdateUser = () => {
                 }}
                 htmlFor="newPassword"
               >
-                New Password
+                 Password
               </CustomFormLabel>
               <CustomTextField 
                  id="newPassword" 

@@ -18,6 +18,11 @@ import TableSortLabel from '@mui/material/TableSortLabel';
 import TextField from '@mui/material/TextField';
 import Toolbar from '@mui/material/Toolbar';
 import Tooltip from '@mui/material/Tooltip';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogContentText from '@mui/material/DialogContentText';
+import DialogTitle from '@mui/material/DialogTitle';
 import Link from 'next/link';
 import { visuallyHidden } from '@mui/utils';
 import { useSelector, useDispatch } from '@/store/hooks';
@@ -26,7 +31,7 @@ import CustomSwitch from '../../../forms/theme-elements/CustomSwitch';
 import { IconDotsVertical,IconEdit , IconFilter, IconSearch, IconTrash } from '@tabler/icons-react';
 import Button from '@mui/material/Button';
 import { useRouter } from 'next/navigation'
-
+import axios from 'axios';
 type Order = 'asc' | 'desc';
 
 function descendingComparator<T>(a: T, b: T, orderBy: keyof T) {
@@ -165,7 +170,8 @@ const UserTableList = () => {
   const [dense, setDense] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(5);
 
- 
+  const [open, setOpen] = useState(false);
+  const [userIdToDelete, setUserIdToDelete] = useState(''); 
 
   const dispatch = useDispatch();
   const users = useSelector((state) => state.userReducer.users);
@@ -190,6 +196,28 @@ const UserTableList = () => {
   const handleEditUser = (userId: string) => {
     // Fonction de gestion de clic pour la mise à jour de l'utilisateur
     router.push(`/apps/user-profile2/update/${userId}`); // Naviguer vers la page de mise à jour de l'utilisateur avec l'ID en tant que paramètre
+  };
+
+  const handleOpen = (userId: string) => {
+    setUserIdToDelete(userId);
+    setOpen(true);
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+  };
+  const handleDeleteUser = () => {
+    axios.delete(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/delete/${userIdToDelete}`)
+      .then(response => {
+        console.log('Utilisateur supprimé avec succès');
+        const updatedUsers = rows.filter((user: any) => user._id !== userIdToDelete);
+        setRows(updatedUsers);
+        handleClose();
+      })
+      .catch(error => {
+        console.error('Erreur lors de la suppression de l\'utilisateur :', error);
+        handleClose();
+      });
   };
 
  
@@ -240,6 +268,27 @@ const UserTableList = () => {
 
   return (
     <Box>
+       <Dialog
+        open={open}
+        onClose={handleClose}
+        aria-labelledby="alert-dialog-title"
+        aria-describedby="alert-dialog-description"
+      >
+        <DialogTitle id="alert-dialog-title">{"Voulez-vous supprimer cet utilisateur ?"}</DialogTitle>
+        <DialogContent>
+          <DialogContentText id="alert-dialog-description">
+            Êtes-vous sûr de vouloir supprimer cet utilisateur ?
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleClose} color="primary">
+            Annuler
+          </Button>
+          <Button onClick={handleDeleteUser} color="primary" autoFocus>
+            Supprimer
+          </Button>
+        </DialogActions>
+      </Dialog>
       <Box>
         <Toolbar
           sx={{
@@ -263,8 +312,8 @@ const UserTableList = () => {
               sx={{ mr: 3 }}
             />
             
-            <Link href="/userprofile2/teams/UpdateUser">
-              <Button variant="contained" color="primary">
+            <Link href="/apps/user-profile2/addUser">
+              <Button variant="contained" color="primary" style={{ backgroundColor: 'green' }}>
                 Add User
               </Button>
              </Link>
@@ -306,23 +355,15 @@ const UserTableList = () => {
                         <TableCell>{row.position}</TableCell>
                         <TableCell>{row.email}</TableCell>
                         <TableCell>
-                          {/* <Tooltip title="Edit">
-                            <Link href="/edit-page">
-                              <IconButton size="small">
-                                <IconDotsVertical size="1.1rem" />
-                              </IconButton>
-                            </Link>
-                          </Tooltip> */}
+                          
                           <Tooltip title="Edit">
-                           {/* <Link href="/apps/user-profile2/update"> */}
                               <IconButton size="small" onClick={() => handleEditUser(row._id)}> 
                                 <IconEdit  size="1.1rem" />
                               </IconButton>
-                             {/* </Link>  */}
                           </Tooltip>
                           
                           <Tooltip title="Delete">
-                          <IconButton size="small">
+                          <IconButton size="small"onClick={() => handleOpen(row._id)}>
                              <IconTrash size="1.1rem" />
                           </IconButton>
                          </Tooltip>

@@ -1,20 +1,17 @@
 "use client";
-import Link from "next/link";
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-
-
-// components
+import Link from "next/link";
 import Logo from "@/app/(DashboardLayout)/layout/shared/logo/Logo";
 import PageContainer from "@/app/(DashboardLayout)/components/container/PageContainer";
-import AuthLogin from "../../authForms/AuthLogin";
+import AuthRegister from "../authForms/AuthRegister";
 
-export default function Login2() {
+export default function Register2() {
   return (
-    <PageContainer title="Login Page" description="this is Sample page">
+    <PageContainer title="Register - RoboCare" description="this is Sample page">
       <Box
         sx={{
           position: "relative",
@@ -69,42 +66,54 @@ export default function Login2() {
                   height: "207px",
                   backgroundRepeat: "no-repeat",
                   background: "url('/images/backgrounds/shap-login.png')",
-                  backgroundSize: "contain"
+                  backgroundSize: "contain",
                 },
               }}
             >
               <Card
                 elevation={9}
-                sx={{ p: 4, zIndex: 9, position: "relative", width: "100%", maxWidth: "450px" }}
+                sx={{
+                  p: 4,
+                  zIndex: 9,
+                  position: "relative",
+                  width: "100%",
+                  maxWidth: "600px", // Ajuster la largeur maximale ici
+                  overflowY: "auto",
+                }}
               >
                 <Box display="flex" alignItems="center" justifyContent="center">
                   <Logo />
                 </Box>
-                <AuthLogin
-                  subtitle={
-                    <Stack
-                      direction="row"
-                      spacing={1}
-                      justifyContent="center"
-                      mt={3}
+                <AuthRegister
+                  subtext={
+                    <Typography
+                      variant="subtitle1"
+                      textAlign="center"
+                      color="textSecondary"
+                      mb={1}
                     >
+                      Your Social Campaigns
+                    </Typography>
+                  }
+                  subtitle={
+                    <Stack direction="row" spacing={1} mt={3}>
                       <Typography
                         color="textSecondary"
                         variant="h6"
-                        fontWeight="500"
+                        fontWeight="400"
                       >
-                        New to RoboCare ?
+                        Already have an Account?
                       </Typography>
                       <Typography
                         component={Link}
-                        href="/auth/auth2/register"
+                        href="/auth/login"
                         fontWeight="500"
                         sx={{
                           textDecoration: "none",
                           color: "success.main",
                         }}
                       >
-                        Create an account
+                        Sign In
                       </Typography>
                     </Stack>
                   }
@@ -118,4 +127,4 @@ export default function Login2() {
   );
 }
 
-Login2.layout = "Blank";
+Register2.layout = "Blank";

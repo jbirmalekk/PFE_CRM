@@ -2,16 +2,17 @@
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Grid from '@mui/material/Grid';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import Link from "next/link";
 import Logo from "@/app/(DashboardLayout)/layout/shared/logo/Logo";
 import PageContainer from "@/app/(DashboardLayout)/components/container/PageContainer";
-import AuthRegister from "../../authForms/AuthRegister";
+import AuthResetPassword from "../authForms/AuthResetPassword";
 
-export default function Register2() {
+export default function ResetPassword() {
   return (
-    <PageContainer title="Register - RoboCare" description="this is Sample page">
+    <PageContainer
+      title="Forgot Password Page"
+      description="this is Sample page"
+    >
       <Box
         sx={{
           position: "relative",
@@ -38,8 +39,8 @@ export default function Register2() {
             item
             xs={12}
             sm={12}
-            lg={5}
-            xl={4}
+            lg={4}
+            xl={3}
             display="flex"
             justifyContent="center"
             alignItems="center"
@@ -77,47 +78,22 @@ export default function Register2() {
                   zIndex: 9,
                   position: "relative",
                   width: "100%",
-                  maxWidth: "600px", // Ajuster la largeur maximale ici
-                  overflowY: "auto",
+                  maxWidth: "450px",
                 }}
               >
                 <Box display="flex" alignItems="center" justifyContent="center">
                   <Logo />
                 </Box>
-                <AuthRegister
-                  subtext={
-                    <Typography
-                      variant="subtitle1"
-                      textAlign="center"
-                      color="textSecondary"
-                      mb={1}
-                    >
-                      Your Social Campaigns
-                    </Typography>
-                  }
-                  subtitle={
-                    <Stack direction="row" spacing={1} mt={3}>
-                      <Typography
-                        color="textSecondary"
-                        variant="h6"
-                        fontWeight="400"
-                      >
-                        Already have an Account?
-                      </Typography>
-                      <Typography
-                        component={Link}
-                        href="/auth/auth2/login"
-                        fontWeight="500"
-                        sx={{
-                          textDecoration: "none",
-                          color: "success.main",
-                        }}
-                      >
-                        Sign In
-                      </Typography>
-                    </Stack>
-                  }
-                />
+                <Typography
+                  color="textSecondary"
+                  textAlign="center"
+                  variant="subtitle2"
+                  fontWeight="400"
+                >
+                  Are you really sure ?
+
+                </Typography>
+                <AuthResetPassword />
               </Card>
             </Box>
           </Grid>
@@ -127,4 +103,4 @@ export default function Register2() {
   );
 }
 
-Register2.layout = "Blank";
+ResetPassword.layout = "Blank";
