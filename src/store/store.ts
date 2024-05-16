@@ -15,6 +15,10 @@ import UserProfile2Reducer from "./apps/userProfile/UserProfileSlice2";
 import BlogReducer from "./apps/blog/BlogSlice";
 import AuthReducer  from "./apps/user/AuthSlice";
 import UserReducer from "./apps/user/UserSlice";
+import PermissionReducer from "./apps/permission/PermissionSlice";
+import GroupReducer from "./apps/group/GroupSlice";
+import ClientReducer from "./apps/client/ClientSlice";
+import ModuleReducer from "./apps/module/ModuleSlice";
 import storage from 'redux-persist/lib/storage';
 import { persistStore, persistReducer } from 'redux-persist';
 
@@ -39,6 +43,10 @@ const rootReducer = combineReducers({
   blogReducer: BlogReducer,
   authReducer : AuthReducer,
   userReducer : UserReducer,
+  permissionReducer:PermissionReducer,
+  groupReducer:GroupReducer,
+  clientReducer:ClientReducer,
+  moduleReducer:ModuleReducer,
 });
 
 
@@ -61,6 +69,10 @@ export const store = configureStore({
     blogReducer: BlogReducer,
     authReducer : persistedReducer,
     userReducer : UserReducer,
+    permissionReducer:PermissionReducer,
+    groupReducer:GroupReducer,
+    clientReducer:ClientReducer,
+    moduleReducer:ModuleReducer,
   },
   devTools: process.env.NODE_ENV !== "production",
 });

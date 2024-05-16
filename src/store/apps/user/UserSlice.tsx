@@ -13,8 +13,10 @@ interface UserListState {
   lastname: string,
   email: string,
   position: string,
+  newPassword:string,
   
 }
+
 interface UserState {
   loading: boolean;
   id:UUID,
@@ -54,7 +56,7 @@ export const fetchUsers = createAsyncThunk(
   'user/fetchUsers',
   async () => {
     try {
-      const response = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/getAll`);
+      const response = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/`);
 
       if (!response.data) {
         throw new Error('Failed to fetch users data');
@@ -72,7 +74,7 @@ export const fetchUserDataById = createAsyncThunk(
   'user/fetchUserDataById',
   async (userId: UUID, thunkAPI) => {
     try {
-      const response = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/getById/${userId}`, {
+      const response = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/${userId}`, {
         headers: {
           Authorization: `Bearer ${Cookies.get('token')}`,
         },
@@ -88,6 +90,8 @@ export const fetchUserDataById = createAsyncThunk(
     }
   }
 );
+
+
 
 export const updateUser = createAsyncThunk(
   'user/updateUserData',
@@ -110,6 +114,29 @@ export const updateUser = createAsyncThunk(
     }
   }
 );
+//update Admin User
+export const updateAdminUser = createAsyncThunk(
+  'user/updateAdminUserData',
+  async ({ userData, userId }: { userData: UserState, userId: UUID }, thunkAPI) => {
+    try {
+      console.log('userData', userData)
+      const response = await axios.put(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/updateAdminUser/${userId}`, userData, {
+        headers: {
+          Authorization: `Bearer ${Cookies.get('token')}`,
+        },
+      });
+
+      if (!response.data) {
+        throw new Error('Failed to update user data');
+      }
+
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  }
+);
+
 
 
 
@@ -189,7 +216,31 @@ export const usersSlice = createSlice({
         state.error = action.error.message || 'Failed to update user data';
         state.openSnack = true;
         state.snackMsg = "Mot de passe incorrect.";
+      })
+      //update admin user
+      .addCase(updateAdminUser.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(updateAdminUser.fulfilled, (state, action) => {
+        state.loading = false;
+        state.firstname = action.payload.data.firstname;
+        state.lastname = action.payload.data.lastname;
+        state.email = action.payload.data.email;
+        state.position = action.payload.data.position;
+        state.newPassword = action.payload.data.newPassword;
+        state.error = null;
+        state.updateSuccess = true;
+        state.openSnack = true;
+        //state.snackMsg ="les informations sont modifiées avec succès";
+      })
+      .addCase(updateAdminUser.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Failed to update user data';
+        state.openSnack = true;
+        state.snackMsg = "Mot de passe incorrect.";
       });
+      
 
   }
 });
