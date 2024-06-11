@@ -51,13 +51,15 @@ export default function AuthForgotPassword(){
         fullWidth
         style={{backgroundColor: 'green'}}
         onClick={handleSubmit}
+        
       >
         Reset Password
       </Button>
       <Button
         color="primary"
         size="large"
-        
+        variant="contained"
+        style={{backgroundColor: 'green'}}
         fullWidth
         component={Link}
         href="/auth/reset-password"

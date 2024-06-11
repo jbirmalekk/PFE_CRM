@@ -11,9 +11,10 @@ import { IconLock, IconMail, IconUser } from '@tabler/icons-react';
 import InputAdornment from '@mui/material/InputAdornment';
 import PersonSearchSharpIcon from '@mui/icons-material/PersonSearchSharp';
 import axios from 'axios'; // Import Axios
-import Cookies from 'js-cookie';
+import { InputLabel, MenuItem, FormControl, Select} from '@mui/material'; 
 import { useRouter } from 'next/navigation';
 import { useSelector } from "@/store/hooks";
+import { fetchGroups } from '@/store/apps/group/GroupSlice'; 
 import{ updateAdminUser,fetchUserDataById, selectOpenSnack,setOpenSnack, selectUpdateSuccess,setUpdateSuccess, } from  '@/store/apps/user/UserSlice';
 import { useDispatch } from 'react-redux';
 import Link from 'next/link';
@@ -27,13 +28,16 @@ const AddUser = () => {
   const [position, setPosition] = useState('');
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
+  const [groupId, setGroupId] = useState('');
   const [message, setMessage] = useState('');
   const [firstnameError, setFirstnameError] = useState(false);
   const [lastnameError, setLastnameError] = useState(false);
   const [emailError, setEmailError] = useState(false);
   const [passwordError, setPasswordError] = useState(false);
   const [passwordConfirmError, setPasswordConfirmError] = useState(false);
+  const groupes = useSelector((state) => state.groupReducer.groups);
   const router = useRouter();
+  const dispatch = useDispatch();
 
   const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
@@ -44,6 +48,7 @@ const AddUser = () => {
       email,
       password,
       passwordConfirm,
+      groupId,
       message
     });
     if (!validateForm()) {
@@ -59,6 +64,7 @@ const AddUser = () => {
         position,
         password,
         passwordConfirm,
+        groupId
       })
       const headers = { 'Content-Type': 'application/json' }
       const response = await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/addUser`, body, {
@@ -101,6 +107,19 @@ const AddUser = () => {
       console.error('Error during registration:', error);
     }
   };
+
+  //Fetch Group
+  useEffect(() => {
+    const fetchGroup = async () => {
+      try {
+        const resultAction = dispatch(fetchGroups())
+        const result : any = await resultAction
+      } catch (error) {
+      }
+    }
+    fetchGroup()
+    
+  }, []);
 
 
   const validateForm = () => {
@@ -260,6 +279,24 @@ const AddUser = () => {
                      error={emailError} 
                      helperText={emailError ? 'Invalid email address' : ''}
                     />
+                  </Grid>
+                  <Grid item lg={6} md={12} sm={12}>
+                   <FormControl fullWidth>
+                     <InputLabel id="group-select-label">Groupe</InputLabel>
+                     <Select
+                        labelId="group-select-label"
+                        id="group-select"
+                        value={groupId}
+                        onChange={(e) => setGroupId(e.target.value)}
+                        label="Groupe" // Ajout d'un label pour l'accessibilité
+                      >
+                       {groupes.map((group) => (
+                       <MenuItem key={group._id} value={group._id}>
+                       {group.label}
+                       </MenuItem>
+                       ))}
+                      </Select>
+                    </FormControl>
                   </Grid>
                 </Grid>
               </form>

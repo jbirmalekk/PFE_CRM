@@ -47,18 +47,18 @@ const AddGroup = () => {
     console.log("Permissions: ", permissions);
   }, [permissions]);
 
-  const handleModuleChange = (moduleId) => (event) => {
+  const handleModuleChange = (moduleId: any) => (event: { target: { checked: any; }; }) => {
     setSelectedModules({ ...selectedModules, [moduleId]: event.target.checked });
   };
 
-  const handlePermissionChange = (moduleId, permissionId) => (event) => {
+  const handlePermissionChange = (moduleId: React.Key | null | undefined, permissionId: string) => (event: { target: { checked: any; }; }) => {
     setSelectedPermissions({
       ...selectedPermissions,
       [moduleId]: { ...selectedPermissions[moduleId], [permissionId]: event.target.checked }
     });
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: { preventDefault: () => void; }) => {
     e.preventDefault();
   
     if (!validateForm()) {
@@ -111,6 +111,17 @@ const AddGroup = () => {
     return valid;
   };
 
+  const categorizedPermissions = permissions.reduce((acc, permission) => {
+    permission.categorie.forEach((category: { _id: string | number; }) => {
+      if (!acc[category._id]) {
+        acc[category._id] = { ...category, permissions: [] };
+      }
+      acc[category._id].permissions.push(permission);
+    });
+    return acc;
+  }, {});
+  
+
   return (
     <div>
       <Snackbar
@@ -144,7 +155,7 @@ const AddGroup = () => {
                 variant="outlined"
                 fullWidth
                 value={label}
-                onChange={(e) => setLabel(e.target.value)}
+                onChange={(e: { target: { value: React.SetStateAction<string>; }; }) => setLabel(e.target.value)}
                 error={labelError}
                 helperText={labelError ? 'Label is required' : ''}
               />
@@ -154,26 +165,26 @@ const AddGroup = () => {
             <Grid item lg={6} md={12} sm={12}>
               <FormControl fullWidth>
                 <CustomFormLabel>Permissions</CustomFormLabel>
-                {categories.map((module) => (
-                  <List key={module._id}>
-                    <ListItem>
-                      <ListItemText primary={module.Nom} primaryTypographyProps={{ style: { fontWeight: 'bold' } }}/>
-                    </ListItem>
-                    {permissions.map((permission) => (
-                      <ListItem key={permission._id}>
-                        <FormControlLabel
-                          control={
-                            <Checkbox
-                              checked={selectedPermissions[module._id]?.[permission._id] || false}
-                              onChange={handlePermissionChange(module._id, permission._id)}
-                            />
-                          }
-                          label={`${permission.designation} (${permission.description})`} 
-                        />
-                      </ListItem>
-                    ))}
-                  </List>
-                ))}
+                {Object.values(categorizedPermissions).map((category) => (
+               <List key={category._id}>
+                 <ListItem>
+                   <ListItemText primary={category.Nom} primaryTypographyProps={{ style: { fontWeight: 'bold' } }}/>
+                 </ListItem>
+                  {category.permissions.map((permission) => (
+                 <ListItem key={permission._id}>
+                  <FormControlLabel
+                  control={
+                 <Checkbox
+                   checked={selectedPermissions[category._id]?.[permission._id] || false}
+                   onChange={handlePermissionChange(category._id, permission._id)}
+                  />
+                 }
+                 label={permission.designation} 
+                  />
+                 </ListItem>
+                 ))}
+                </List>
+              ))}
               </FormControl>
             </Grid>
           </Grid>

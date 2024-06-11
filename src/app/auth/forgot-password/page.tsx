@@ -56,7 +56,9 @@ export default function ForgotPassword2() {
                   width: "200px",
                   height: "200px",
                   borderRadius: "100%",
-                  backgroundColor: "error.main",
+                  //backgroundColor: "error.main",
+                  backgroundImage: "url('/images/backgrounds/shap-login.png')", // Ajout de l'image de fond
+                  backgroundSize: "contain",
                 },
                 "&:after": {
                   content: "''",

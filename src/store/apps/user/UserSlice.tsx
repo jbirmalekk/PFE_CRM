@@ -14,6 +14,7 @@ interface UserListState {
   email: string,
   position: string,
   newPassword:string,
+  groupId:UUID,
   
 }
 
@@ -27,6 +28,7 @@ interface UserState {
   newPassword: string,
   currentPassword: string,
   confirmPassword: string,
+  groupId:UUID,
   error: string | null,
   openSnack: boolean,
   snackMsg: string,
@@ -44,6 +46,7 @@ const initialState: UserState = {
   newPassword: '',
   currentPassword: '',
   confirmPassword: '',
+  groupId:"",
   error: null,
   openSnack: false,
   snackMsg: '',
@@ -162,6 +165,7 @@ export const usersSlice = createSlice({
         state.lastname = ""
         state.email = ""
         state.position = ""
+        state. groupId=""
         state.error = null
       })
       .addCase(fetchUserDataById.fulfilled, (state, action) => {
@@ -170,6 +174,7 @@ export const usersSlice = createSlice({
         state.lastname = action.payload.data.lastname;
         state.email = action.payload.data.email;
         state.position = action.payload.data.position;
+        state.groupId= action.payload.data.groupes;
         state.error = null;
       })
       .addCase(fetchUserDataById.rejected, (state, action) => {
@@ -178,6 +183,7 @@ export const usersSlice = createSlice({
         state.lastname = ""
         state.email = ""
         state.position = ""
+        state. groupId=""
         state.error = action.payload ? String(action.payload) : 'An error occurred'; // Utilisation de la valeur d'erreur renvoyée
       })
       //getAll
@@ -206,6 +212,7 @@ export const usersSlice = createSlice({
         state.newPassword = action.payload.data.newPassword;
         state.currentPassword = action.payload.data.currentPassword;
         state.confirmPassword = action.payload.data.confirmPassword;
+        state.groupId= action.payload.data.groupes;
         state.error = null;
         state.updateSuccess = true;
         state.openSnack = true;
@@ -231,14 +238,12 @@ export const usersSlice = createSlice({
         state.newPassword = action.payload.data.newPassword;
         state.error = null;
         state.updateSuccess = true;
-        state.openSnack = true;
-        //state.snackMsg ="les informations sont modifiées avec succès";
+
       })
       .addCase(updateAdminUser.rejected, (state, action) => {
         state.loading = false;
         state.error = action.error.message || 'Failed to update user data';
-        state.openSnack = true;
-        state.snackMsg = "Mot de passe incorrect.";
+       
       });
       
 

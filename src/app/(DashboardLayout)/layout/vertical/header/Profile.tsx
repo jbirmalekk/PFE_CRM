@@ -24,20 +24,20 @@ const profile = [
     icon: <Icon icon="solar:wallet-2-line-duotone" width="20" height="20" />,
     color: "primary",
   },
-  {
-    href: "/apps/email",
-    title: "My Inbox",
-    subtitle: "Messages & Emails",
-    icon: <Icon icon="solar:shield-minimalistic-line-duotone" width="20" height="20" />,
-    color: "success",
-  },
-  {
-    href: "/apps/notes",
-    title: "My Tasks",
-    subtitle: "To-do and Daily Tasks",
-    icon: <Icon icon="solar:card-2-line-duotone" width="20" height="20" />,
-    color: "error",
-  },
+  // {
+  //   href: "/apps/email",
+  //   title: "My Inbox",
+  //   subtitle: "Messages & Emails",
+  //   icon: <Icon icon="solar:shield-minimalistic-line-duotone" width="20" height="20" />,
+  //   color: "success",
+  // },
+  // {
+  //   href: "/apps/notes",
+  //   title: "My Tasks",
+  //   subtitle: "To-do and Daily Tasks",
+  //   icon: <Icon icon="solar:card-2-line-duotone" width="20" height="20" />,
+  //   color: "error",
+  // },
 ];
 // function getUser() {
 //   const user = 

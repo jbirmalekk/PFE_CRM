@@ -13,9 +13,11 @@ import axios from 'axios'; // Import Axios
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
 import { useSelector } from "@/store/hooks";
+import { fetchGroups } from '@/store/apps/group/GroupSlice'; 
 import{ updateAdminUser,fetchUserDataById, selectOpenSnack,setOpenSnack, selectUpdateSuccess,setUpdateSuccess, } from  '@/store/apps/user/UserSlice';
 import { useDispatch } from 'react-redux';
 import Link from 'next/link';
+import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 
 const UpdateUser = (id: string) => {
   const router = useRouter()
@@ -24,12 +26,16 @@ const UpdateUser = (id: string) => {
   const lastname = useSelector((state => state.userReducer.lastname))
   const email = useSelector((state => state.userReducer.email))
   const position = useSelector((state => state.userReducer.position))
+  const groupId = useSelector((state => state.userReducer.groupId))
   
   const [firstnameState, setFirstnameState] = useState("");
   const [lastnameState, setLastnameState] = useState("");
   const [emailState, setEmailState] = useState("");
   const [positionState, setPositionState] = useState("");
   const [passwordState, setPasswordState] = useState(""); 
+  const [groupIdState, setgroupIdState] = useState('');
+
+  const groupes = useSelector((state) => state.groupReducer.groups);
   
   const [firstnameError, setFirstnameError] = useState(false);
   const [lastnameError, setLastnameError] = useState(false);
@@ -62,6 +68,18 @@ const UpdateUser = (id: string) => {
     fetchUserData();
   }, [id]);
   
+    //Fetch Group
+    useEffect(() => {
+      const fetchGroup = async () => {
+        try {
+          const resultAction = dispatch(fetchGroups())
+          const result : any = await resultAction
+        } catch (error) {
+        }
+      }
+      fetchGroup()
+      
+    }, []);
 
   useEffect(() => {
     if(!firstname)return
@@ -83,6 +101,12 @@ const UpdateUser = (id: string) => {
     if(!email)return
     setEmailState(email);
   }, [email]);
+
+  useEffect(() => {
+    if(!groupId)return
+    setgroupIdState(groupId);
+    console.log('groupId', groupId)
+  }, [groupId]);
  
 
 
@@ -101,6 +125,7 @@ const UpdateUser = (id: string) => {
             email: emailState,
             position: positionState,
             newPassword: passwordState, 
+            groupId: groupIdState,
             loading: false,
             error: null,
             openSnack: false,
@@ -108,6 +133,8 @@ const UpdateUser = (id: string) => {
             updateSuccess: false,
           } 
         }));
+        router.push('/apps/user-profile2/teams');
+        
         console.log('User updated successfully.');
       } catch (error) {
         console.error('Failed to update user:', error);
@@ -166,11 +193,11 @@ const UpdateUser = (id: string) => {
       <Snackbar
         anchorOrigin={{ vertical: "top", horizontal: "right" }}
         open={updateSuccess}
-        autoHideDuration={4000}
+        autoHideDuration={5000}
         onClose={handleUpdateSuccessClose}
       >
         <Alert severity="success">
-         les informations sont modifiées avec succès
+          Les informations sont modifiées avec succès
         </Alert>
       </Snackbar>
      {/* ------------------------------------------------------------------------------------------------ */}
@@ -275,6 +302,24 @@ const UpdateUser = (id: string) => {
                  error={emailError} 
                  helperText={emailError ? 'Invalid email address' : ''}
                 />
+              </Grid>
+              <Grid item lg={6} md={12} sm={12}>
+                <FormControl fullWidth>
+                  <InputLabel id="group-select-label">Group</InputLabel>
+                  <Select
+                    labelId="group-select-label"
+                    id="group-select"
+                    value={groupIdState}
+                    onChange={(e) => setgroupIdState(e.target.value)}
+                    label="Group" // Ajout d'un label pour l'accessibilité
+                  >
+                    {groupes.map((group ) => (
+                      <MenuItem key={group._id} value={group._id} selected={group._id === groupIdState}>
+                        {group.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
               </Grid>
             </Grid>
           </form>

@@ -22,6 +22,7 @@ import { useRouter } from 'next/navigation';
 import { useSelector } from "@/store/hooks";
 import{fetchUserDataById , updateUser, selectOpenSnack,setOpenSnack, selectUpdateSuccess,setUpdateSuccess, } from  '@/store/apps/user/UserSlice';
 import { useDispatch } from 'react-redux';
+import Link from 'next/link';
 
 const FbBasicHeaderForm = () => {
   const router = useRouter();
@@ -119,6 +120,7 @@ const FbBasicHeaderForm = () => {
           updateSuccess: false,
         } 
       }));
+      router.push('/');
       // Mise à jour réussie, effectuez les actions nécessaires (par exemple, rediriger l'utilisateur)
       console.log('User updated successfully.');
     } catch (error) {
@@ -228,15 +230,17 @@ const FbBasicHeaderForm = () => {
         title="User Information"
         footer={
           <>
-            <Button
-              variant="contained"
-              color="error"
-              sx={{
-                mr: 1,
-              }}
-            >
-              Cancel
-            </Button>
+             <Link href="/">
+              <Button
+                  variant="contained"
+                  color="error"
+                  sx={{
+                    mr: 1,
+                  }}
+                >
+                  Cancel
+                </Button>
+              </Link>
             <Button variant="contained"
               type="submit"
               onClick={ handleSubmit}

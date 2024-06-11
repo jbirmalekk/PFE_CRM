@@ -359,7 +359,7 @@ const PermissionTableList = () => {
                         <TableCell>{row.designation}</TableCell>
                         <TableCell>{row.description}</TableCell>
                         <TableCell>{row.active ? 'Oui' : 'Non'}</TableCell>
-                        <TableCell>{row.categorie[0].Nom}</TableCell>
+                        <TableCell>{row.categorie?.[0]?.Nom|| 'No Module'}</TableCell>
 
                    
                         <TableCell>

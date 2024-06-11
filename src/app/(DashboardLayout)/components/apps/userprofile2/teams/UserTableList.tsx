@@ -112,7 +112,14 @@ const headCells: readonly HeadCell[] = [
     numeric: false,
     disablePadding: false,
     label: 'E-mail',
-  },{
+  },
+  {
+   id: 'label',
+   numeric: false,
+   disablePadding: false,
+   label: 'Groupe',
+  },
+  {
     id: 'Action',
     numeric: false,
     disablePadding: false,
@@ -354,6 +361,8 @@ const UserTableList = () => {
                         <TableCell>{row.lastname}</TableCell>
                         <TableCell>{row.position}</TableCell>
                         <TableCell>{row.email}</TableCell>
+                        <TableCell>{row.groupes?.[0]?.label || 'No Group'}</TableCell>
+
                         <TableCell>
                           
                           <Tooltip title="Edit">

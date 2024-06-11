@@ -1,4 +1,5 @@
 import { uniqueId } from "lodash";
+import { Icon } from '@iconify/react';
 interface MenuitemsType {
   [x: string]: any;
   id?: string;
@@ -153,11 +154,7 @@ const Menuitems: MenuitemsType[] = [
     bgcolor: "success",
     href: "/apps/user-profile2/profile",
     children: [
-      // {
-      //   id: uniqueId(),
-      //   title: "Profile",
-      //   href: "/apps/user-profile2/profile",
-      // },
+   
       {
         id: uniqueId(),
         title: "Users",
@@ -225,25 +222,17 @@ const Menuitems: MenuitemsType[] = [
 
       },
       
-      // {
-      //   id: uniqueId(),
-      //   title: "Connections",
-      //   href: "/apps/user-profile2/connections",
-      // },
+      
     ],
   },
   {
     id: uniqueId(),
     title: "Client management ",
-    icon: 'user-line-duotone',
+    icon: 'user-id-line-duotone',
     bgcolor: "success",
     href: "/apps/client-profile/client",
     children: [
-      // {
-      //   id: uniqueId(),
-      //   title: "Profile",
-      //   href: "/apps/user-profile2/profile",
-      // },
+      
       {
         id: uniqueId(),
         title: "Clients",
@@ -260,46 +249,50 @@ const Menuitems: MenuitemsType[] = [
           },
         ],
       },
-      // {
-      //   id: uniqueId(),
-      //   title: "Permissions",
-      //   children: [
-      //   {
-      //     id: uniqueId(),
-      //     title: "List Permissions",
-      //     href: "/apps/user-profile2/permissions",
-      //   },
-      //   {
-      //     id: uniqueId(),
-      //     title: "Add Permission",
-      //     href: "/apps/user-profile2/addPermission",
-      //   },
-      // ],
-
-      // },
-      // {
-      //   id: uniqueId(),
-      //   title: "Groups",
-      //   children: [
-      //   {
-      //     id: uniqueId(),
-      //     title: "List Groups",
-      //     href: "/apps/user-profile2/groups",
-      //   },
-      //   {
-      //     id: uniqueId(),
-      //     title: "Add Group",
-      //     href: "/apps/user-profile2/addGroup",
-      //   },
-      // ],
-
-      // },
       
-      // {
-      //   id: uniqueId(),
-      //   title: "Connections",
-      //   href: "/apps/user-profile2/connections",
-      // },
+    ],
+  },
+  {
+    id: uniqueId(),
+    title: "Event management ",
+    icon: 'card-line-duotone',
+    bgcolor: "success",
+    href: "/apps/client-profile/client",
+    children: [
+      
+      {
+        id: uniqueId(),
+        title: "Event",
+        children: [
+          {
+            id: uniqueId(),
+            title: "List Client",
+            href: "/apps/client-profile/client",
+          },
+          {
+            id: uniqueId(),
+            title: "Add Client",
+            href: "/apps/client-profile/addClient",
+          },
+        ],
+      },
+      {
+        id: uniqueId(),
+        title: "CRM",
+        children: [
+          {
+            id: uniqueId(),
+            title: "List Client",
+            href: "/apps/client-profile/client",
+          },
+          {
+            id: uniqueId(),
+            title: "Add Client",
+            href: "/apps/client-profile/addClient",
+          },
+        ],
+      },
+      
     ],
   },
   // {

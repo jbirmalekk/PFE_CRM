@@ -100,18 +100,7 @@ const PermissionUpdate = (id: string) => {
   }, [active]);
 
 
-  // useEffect(() => {
-  //   // Si l'ID de la catégorie de la permission est défini et que les catégories sont disponibles
-  //   if (categorieId && categories.length > 0) {
-  //     const selectedCategory = categories.find(category => category._id === categorieId);
-  //     // Si la catégorie sélectionnée est trouvée, mettez à jour son ID dans l'état
-  //     if (selectedCategory) {
-  //       console.log('first', first)
-  //       setCategorieState(selectedCategory._id);
-  //     }
-  //   }
-  // }, [categorieId, categories]);
- 
+
  
 
 
@@ -197,7 +186,7 @@ const PermissionUpdate = (id: string) => {
         title="User Information"
         footer={
           <>
-            <Link href="/apps/user-profile2/permissions">
+            <Link href="/">
               <Button
                   variant="contained"
                   color="error"

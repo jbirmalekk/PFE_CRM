@@ -29,7 +29,7 @@ const initialState: GroupState = {
   loading: false,
   id:"",
   label: '',
-  permissionId:"",
+  permissionId:[],
   error: null,
   openSnack: false,
   snackMsg: '',
@@ -162,6 +162,7 @@ export const groupSlice = createSlice({
         state.permissionId=action.payload.data.permissions;
         state.error = null;
         state.updateSuccess = true;
+        
        
       })
       .addCase(updateGroup.rejected, (state, action) => {
