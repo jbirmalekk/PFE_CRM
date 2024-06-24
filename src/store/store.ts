@@ -19,6 +19,7 @@ import PermissionReducer from "./apps/permission/PermissionSlice";
 import GroupReducer from "./apps/group/GroupSlice";
 import ClientReducer from "./apps/client/ClientSlice";
 import ModuleReducer from "./apps/module/ModuleSlice";
+import EventReducer from "./apps/event/EventSlice";
 import storage from 'redux-persist/lib/storage';
 import { persistStore, persistReducer } from 'redux-persist';
 
@@ -47,6 +48,7 @@ const rootReducer = combineReducers({
   groupReducer:GroupReducer,
   clientReducer:ClientReducer,
   moduleReducer:ModuleReducer,
+  eventReducer:EventReducer,
 });
 
 
@@ -73,6 +75,7 @@ export const store = configureStore({
     groupReducer:GroupReducer,
     clientReducer:ClientReducer,
     moduleReducer:ModuleReducer,
+    eventReducer:EventReducer,
   },
   devTools: process.env.NODE_ENV !== "production",
 });

@@ -109,27 +109,20 @@ interface ClientListState {
   
   export const updateClient = createAsyncThunk(
     'client/updateClient',
-    async ({ clientData, clientId }: { clientData: ClientState, clientId: UUID }, thunkAPI) => {
+    async ({ clientData, clientId }: { clientData: ClientState, clientId: string }, thunkAPI) => {
       try {
-        console.log('clientData', clientData)
-        const response = await 
-        axios.put(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/client/updateClient/${clientId}`, clientData, {
+        const response = await axios.put(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/client/updateClient/${clientId}`, clientData, {
           headers: {
             Authorization: `Bearer ${Cookies.get('token')}`,
           },
         });
-        
-  
-        if (!response.data) {
-          throw new Error('Failed to update client data');
-        }
-  
         return response.data;
       } catch (error) {
         throw error;
       }
     }
   );
+  
   
   
 export const clientSlice = createSlice({

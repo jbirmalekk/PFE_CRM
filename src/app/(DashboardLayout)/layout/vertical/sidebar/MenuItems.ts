@@ -266,13 +266,13 @@ const Menuitems: MenuitemsType[] = [
         children: [
           {
             id: uniqueId(),
-            title: "List Client",
-            href: "/apps/client-profile/client",
+            title: "Event List",
+            href: "/apps/event/event",
           },
           {
             id: uniqueId(),
-            title: "Add Client",
-            href: "/apps/client-profile/addClient",
+            title: "Add Event",
+            href: "/apps/event/addEvent",
           },
         ],
       },

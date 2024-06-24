@@ -50,13 +50,13 @@ const initialState: PermissionState = {
 
 
 export const fetchPermissions = createAsyncThunk(
-  'user/fetchPermissions',
+  'permission/fetchPermissions',
   async () => {
     try {
       const response = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/permission/getPermissions`);
 
       if (!response.data) {
-        throw new Error('Failed to fetch users data');
+        throw new Error('Failed to fetch permissions data');
       }
 
       return response.data;
@@ -68,7 +68,7 @@ export const fetchPermissions = createAsyncThunk(
 );
 
 export const fetchPermissionDataById = createAsyncThunk(
-  'user/fetchPermissionDataById',
+  'permission/fetchPermissionDataById',
   async (permissionId: UUID, thunkAPI) => {
     try {
       const response = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/permission/${permissionId}`, {
@@ -78,7 +78,7 @@ export const fetchPermissionDataById = createAsyncThunk(
       });
 
       if (!response.data) {
-        throw new Error('Failed to fetch user data');
+        throw new Error('Failed to fetch permission data');
       }
 
       return response.data;
@@ -91,7 +91,7 @@ export const fetchPermissionDataById = createAsyncThunk(
 
 
 export const updatePermission = createAsyncThunk(
-  'user/updatePermissionData',
+  'permission/updatePermissionData',
   async ({ permissionData, permissionId }: { permissionData: PermissionState, permissionId: UUID }, thunkAPI) => {
     try {
       console.log('permissionData', permissionData)
@@ -102,7 +102,7 @@ export const updatePermission = createAsyncThunk(
       });
 
       if (!response.data) {
-        throw new Error('Failed to update user data');
+        throw new Error('Failed to update permission data');
       }
 
       return response.data;
@@ -186,7 +186,7 @@ export const permissionSlice = createSlice({
       })
       .addCase(updatePermission.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || 'Failed to update user data';
+        state.error = action.error.message || 'Failed to update permission data';
         state.openSnack = true;
        
       });

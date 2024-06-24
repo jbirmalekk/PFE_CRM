@@ -52,10 +52,11 @@ const ClientUpdate = ({ id }: { id: string }) => {
   const [snackMsg, setSnackMsg] = useState('');
   const dispatch = useDispatch();
 
-  useEffect(() => {
-    if (!id) return;
-    dispatch(fetchClientDataById(id));
-  }, [id, dispatch]);
+  useEffect(()=>{
+    if(!id)return
+    console.log('id inside update user', id)
+  },[id])
+
 
   useEffect(() => {
     if (!id) return;
@@ -89,7 +90,7 @@ const ClientUpdate = ({ id }: { id: string }) => {
     };
 
     fetchClientData();
-  }, [id, dispatch]);
+  }, [id]);
 
 
   const handleAddGroup = () => {
@@ -158,11 +159,8 @@ const ClientUpdate = ({ id }: { id: string }) => {
 
   useEffect(() => {
     if (!id) return;
-    console.log('id', id
-
-    )
-  },
-    [id]);
+    console.log('id', id)
+  },[id]);
 
   const handleSubmit = async (event: { preventDefault: () => void; }) => {
     event.preventDefault();
@@ -198,6 +196,7 @@ const ClientUpdate = ({ id }: { id: string }) => {
       console.error('Failed to update client:', error);
     }
   };
+    
 
   const validateForm = () => {
     let valid = true;
