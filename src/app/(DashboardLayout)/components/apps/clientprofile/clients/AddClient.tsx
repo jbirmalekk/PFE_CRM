@@ -17,6 +17,11 @@ import { useSelector } from "@/store/hooks";
 import { useDispatch } from 'react-redux';
 import Link from 'next/link';
 import { Box } from '@mui/material';  
+import { fetchClients,setOpenSnack,
+  setUpdateSuccess,
+  selectOpenSnack,
+  selectSnackMsg,
+  selectUpdateSuccess } from '@/store/apps/client/ClientSlice';
 const AddGroup = () => {
    
   const [nom, setNom] = useState('');
@@ -25,15 +30,11 @@ const AddGroup = () => {
   const [email, setEmail] = useState('');
   const [telephone, setTelephone] = useState('');
   const [entreprise, setEntreprise] = useState('');
-  const [responsables, setResponsables] = useState([{ nom: '', prenom: '', fonction: '' }]);
-  const [contacts, setContacts] = useState([{ type: '', contact: '' }]);
+  const [responsables, setResponsables] = useState([{ nom: '', prenom: '', fonction: '', contacts: [{ type: '', contact: '' }] }]);
   const [message, setMessage] = useState('');
-  const [groups, setGroups] = useState([
-    {
-      responsables: [{ nom: '', prenom: '', fonction: '' }],
-      contacts: [{ type: '', contact: '' }]
-    }
-  ]);
+  const [groups, setGroups] = useState([{ 
+    responsables: [{ nom: '', prenom: '', fonction: '', 
+    contacts: [{ type: '', contact: '' }] }] }]);
 
   const [nomError, setNomError] = useState(false);
   const [prenomError, setPrenomError] = useState(false);
@@ -42,35 +43,34 @@ const AddGroup = () => {
   const [telephoneError, setTelephoneError] = useState(false);
   const [entrepriseError, setEntrepriseError] = useState(false);
   const router = useRouter();
+  const dispatch = useDispatch();
 
   const handleAddGroup = () => {
-    setGroups([...groups, {
-      responsables: [{ nom: '', prenom: '', fonction: ''}],
-      contacts: [{ type: '', contact: '' }]
-    }]);
+    setGroups([...groups, { responsables: [{ nom: '', prenom: '', fonction: '', 
+      contacts: [{ type: '', contact: '' }] }] }]);
   };
 
   const handleAddContact = (groupIndex: number) => {
     const newGroups = [...groups];
-    newGroups[groupIndex].contacts.push({ type: '', contact: '' });
+    newGroups[groupIndex].responsables[0].contacts.push({ type: '', contact: '' });
     setGroups(newGroups);
   };
 
-  const handleResponsableChange = (groupIndex: number, index: number, field: string, value: any) => {
+  const handleResponsableChange = (groupIndex: number, field: number, value: string) => {
     const newGroups = [...groups];
-    newGroups[groupIndex].responsables[index][field] = value;
+    newGroups[groupIndex].responsables[0][field] = value;
     setGroups(newGroups);
   };
 
-  const handleContactChange = (groupIndex: number, index: number, field: string, value: any) => {
+  const handleContactChange = (groupIndex: number, contactIndex: string | number, field: string, value: any) => {
     const newGroups = [...groups];
-    newGroups[groupIndex].contacts[index][field] = value;
+    newGroups[groupIndex].responsables[0].contacts[contactIndex][field] = value;
     setGroups(newGroups);
   };
 
   const handleDeleteContact = (groupIndex: number, contactIndex: number) => {
     const newGroups = [...groups];
-    newGroups[groupIndex].contacts.splice(contactIndex, 1);
+    newGroups[groupIndex].responsables[0].contacts.splice(contactIndex, 1);
     setGroups(newGroups);
   };
 
@@ -83,55 +83,34 @@ const AddGroup = () => {
 
 
 
-  const handleSubmit = async (e: SyntheticEvent) => {
+  const handleSubmit = async (e: { preventDefault: () => void; }) => {
     e.preventDefault();
 
-    console.log('Submitting form with the following data:', {
-      nom ,
-      prenom ,
-      adresse,
-      email,
-      telephone,
-      entreprise,
-      message
-    });
     if (!validateForm()) {
       console.log('Form validation failed');
       return;
     }
+
     try {
-      // Send a POST request to your server with the group's data
-      const body = JSON.stringify({
-        nom ,
-        prenom ,
-        adresse,
-        email,
-        telephone,
-        entreprise,
-      })
-      const headers = { 'Content-Type': 'application/json' }
-      const response = await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/client/createClient`, body, {
-        headers: headers,
-      });
-      console.log('response', response.status)
-      if (response.status ===201) {
-        router.push('/apps/client-profil/clients');
+      const data = {
+        client: { nom, prenom, adresse, email, telephone, entreprise },
+        responsable: groups.map(group => ({
+          ...group.responsables[0]
+        }))
+      };
+
+      const response = await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/client/createClient`, { data });
+      if (response.status === 201) {
+        // dispatch(fetchClients());
+        // router.push('/apps/client-profil/client');
+        dispatch(setUpdateSuccess(true));
+        router.push('/apps/client-profile/client');
+        // window.location.href = '/apps/client-profil/client';
       } else {
-        const { data } = response;
-        if (data.error === 'validation_error') {
-          const { errors } = data;
-          // Reset error states before updating them
-          setNomError(false);
-          if (errors.label) {
-            setNomError(true);
-          }
-        
-        } else {
-          console.error('Error during registration:', data.error);
-        }
+        console.error('Error during client creation:', response.data.error);
       }
     } catch (error) {
-      console.error('Error during registration:', error);
+      console.error('Error during client creation:', error);
     }
   };
 
@@ -193,9 +172,7 @@ const AddGroup = () => {
         setEntrepriseError(false);
       
     }
-    
-
-
+  
     return valid;
   };
  
@@ -295,35 +272,35 @@ const AddGroup = () => {
             <div key={groupIndex}>
               <Alert severity="info">Détail Responsable {groupIndex + 1}</Alert>
               {group.responsables.map((responsable, index) => (
-                <Grid container spacing={3} mb={3} key={index}>
+                <Grid container spacing={3} mb={3} >
                   <Grid item lg={4} md={6} sm={12}>
-                    <CustomFormLabel htmlFor={`responsable-nom-${groupIndex}-${index}`}>Nom</CustomFormLabel>
+                    <CustomFormLabel htmlFor={`responsable-nom-${groupIndex}`}>Nom</CustomFormLabel>
                     <CustomTextField
-                      id={`responsable-nom-${groupIndex}-${index}`}
+                      id={`responsable-nom-${groupIndex}`}
                       variant="outlined"
                       fullWidth
-                      value={responsable.nom}
-                      onChange={(e: { target: { value: any; }; }) => handleResponsableChange(groupIndex, index, 'nom', e.target.value)}
+                      value={group.responsables[0].nom}
+                      onChange={(e: { target: { value: string; }; }) => handleResponsableChange(groupIndex, 'nom', e.target.value)}
                     />
                   </Grid>
                   <Grid item lg={4} md={6} sm={12}>
-                    <CustomFormLabel htmlFor={`responsable-prenom-${groupIndex}-${index}`}>Prénom</CustomFormLabel>
+                    <CustomFormLabel htmlFor={`responsable-prenom-${groupIndex}-`}>Prénom</CustomFormLabel>
                     <CustomTextField
-                      id={`responsable-prenom-${groupIndex}-${index}`}
+                      id={`responsable-prenom-${groupIndex}-`}
                       variant="outlined"
                       fullWidth
-                      value={responsable.prenom}
-                      onChange={(e: { target: { value: any; }; }) => handleResponsableChange(groupIndex, index, 'prenom', e.target.value)}
+                      value={group.responsables[0].prenom}
+                      onChange={(e: { target: { value: any; }; }) => handleResponsableChange(groupIndex,  'prenom', e.target.value)}
                     />
                   </Grid>
                   <Grid item lg={4} md={12} sm={12}>
-                    <CustomFormLabel htmlFor={`responsable-fonction-${groupIndex}-${index}`}>Fonction</CustomFormLabel>
+                    <CustomFormLabel htmlFor={`responsable-fonction-${groupIndex}`}>Fonction</CustomFormLabel>
                     <CustomTextField
-                      id={`responsable-fonction-${groupIndex}-${index}`}
+                      id={`responsable-fonction-${groupIndex}`}
                       variant="outlined"
                       fullWidth
-                      value={responsable.fonction}
-                      onChange={(e: { target: { value: any; }; }) => handleResponsableChange(groupIndex, index, 'fonction', e.target.value)}
+                      value={group.responsables[0].fonction}
+                      onChange={(e: { target: { value: any; }; }) => handleResponsableChange(groupIndex, 'fonction', e.target.value)}
                     />
                   </Grid>
                   <Grid item lg={4} md={12} sm={12} style={{ textAlign: 'right', display: 'flex' }}>
@@ -351,7 +328,7 @@ const AddGroup = () => {
                 </Grid>
               ))}
              <Alert severity="info">Détail Contact {groupIndex + 1}</Alert>
-              {group.contacts.map((contact, contactIndex) => (
+              {group.responsables[0].contacts.map((contact: { type: any; contact: any; }, contactIndex: React.Key | null | undefined) => (
                 <Grid container spacing={3} mb={3} key={contactIndex}>
                 <Grid item lg={4} md={6} sm={12}>
                   <CustomFormLabel htmlFor={`contact-type-${groupIndex}-${contactIndex}`}>Type</CustomFormLabel>
@@ -428,3 +405,7 @@ const AddGroup = () => {
 };
 
 export default AddGroup;
+
+
+
+

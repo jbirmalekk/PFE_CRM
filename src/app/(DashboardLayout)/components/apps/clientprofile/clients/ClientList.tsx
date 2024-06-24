@@ -221,18 +221,16 @@ const ClientList = () => {
   const handleClose = () => {
     setOpen(false);
   };
-  const handleDeleteClient = () => {
-    axios.delete(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/client/deleteClient/${clientIdToDelete}`)
-      .then(response => {
-        console.log('Client supprimé avec succès');
-        const updatedClients = rows.filter((client: any) => client._id !== clientIdToDelete);
-        setRows(updatedClients);
-        handleClose();
-      })
-      .catch(error => {
-        console.error('Erreur lors de la suppression le client :', error);
-        handleClose();
-      });
+  
+  const handleDeleteClient = async () => {
+    try {
+      await axios.delete(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/client/deleteClient/${clientIdToDelete}`);
+      setRows((prevRows: any[]) => prevRows.filter((client) => client._id !== clientIdToDelete));
+      handleClose();
+    } catch (error) {
+      console.error('Failed to delete client:', error);
+      handleClose();
+    }
   };
 
  

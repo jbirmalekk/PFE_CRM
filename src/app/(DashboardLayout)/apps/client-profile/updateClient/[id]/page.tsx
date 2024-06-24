@@ -16,8 +16,6 @@ const BCrumb = [
     title: 'Client',
   },
 ];
-const x = 5
-
 
 
 

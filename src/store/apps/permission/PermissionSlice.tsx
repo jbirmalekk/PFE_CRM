@@ -8,6 +8,7 @@ import { RootState } from '@/store/store';
 
 
 interface PermissionListState {
+  categorie: any;
   _id: UUID,
   designation: string,
   description: string,

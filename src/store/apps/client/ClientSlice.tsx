@@ -6,6 +6,19 @@ import Cookies from 'js-cookie';
 import { UUID } from 'crypto';
 import { RootState } from '@/store/store';
 
+interface Contact {
+  _id: string;
+  type: string;
+  contact: string;
+}
+
+interface Responsable {
+  _id: string;
+  nom: string;
+  prenom: string;
+  fonction: string;
+  contacts: Contact[];
+}
 
 interface ClientListState {
     _id: UUID,
@@ -31,7 +44,8 @@ interface ClientListState {
     openSnack: boolean,
     snackMsg: string,
     updateSuccess: boolean,
-    clients: ClientListState[]
+    clients: ClientListState[],
+    responsables: Responsable[]
   }
   
   const initialState: ClientState = {
@@ -47,7 +61,8 @@ interface ClientListState {
     openSnack: false,
     snackMsg: '',
     updateSuccess: false,
-    clients: []
+    clients: [],
+    responsables: []
   };
 
 
@@ -70,7 +85,7 @@ interface ClientListState {
   );
   
   export const fetchClientDataById = createAsyncThunk(
-    'user/fetchPermissionDataById',
+    'user/fetchClientDataById',
     async (clientId: UUID, thunkAPI) => {
       try {
         const response = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/client/${clientId}`, {
@@ -94,14 +109,16 @@ interface ClientListState {
   
   export const updateClient = createAsyncThunk(
     'client/updateClient',
-    async ({ clientData, clientId }: { clientData: PermissionState, clientId: UUID }, thunkAPI) => {
+    async ({ clientData, clientId }: { clientData: ClientState, clientId: UUID }, thunkAPI) => {
       try {
         console.log('clientData', clientData)
-        const response = await axios.put(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/client/updateClient/${clientId}`, clientData, {
+        const response = await 
+        axios.put(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/client/updateClient/${clientId}`, clientData, {
           headers: {
             Authorization: `Bearer ${Cookies.get('token')}`,
           },
         });
+        
   
         if (!response.data) {
           throw new Error('Failed to update client data');
@@ -139,16 +156,19 @@ export const clientSlice = createSlice({
           state.email="";
           state.telephone="";
           state.entreprise="";
+          state.responsables = [];
           state.error = null
         })
         .addCase(fetchClientDataById.fulfilled, (state, action) => {
           state.loading = false;
-          state.nom = action.payload.data.nom;
-          state.prenom = action.payload.data.prenom;
-          state.adresse = action.payload.data.adresse;
-          state.email=action.payload.data.email;
-          state.telephone=action.payload.data.telephone;
-          state.entreprise=action.payload.data.entreprise;
+          const { client, responsables } = action.payload.data;
+          state.nom = client.nom;
+          state.prenom = client.prenom;
+          state.adresse = client.adresse;
+          state.email = client.email;
+          state.telephone = client.telephone;
+          state.entreprise = client.entreprise;
+          state.responsables = responsables;
           state.error = null;
         })
         .addCase(fetchClientDataById.rejected, (state, action) => {
@@ -159,6 +179,7 @@ export const clientSlice = createSlice({
           state.email="";
           state.telephone="";
           state.entreprise="";
+          state.responsables = [];
           state.error = action.payload ? String(action.payload) : 'An error occurred'; // Utilisation de la valeur d'erreur renvoyée
         })
         //getAll
@@ -180,13 +201,14 @@ export const clientSlice = createSlice({
         })
         .addCase(updateClient.fulfilled, (state, action) => {
           state.loading = false;
-          state.nom = action.payload.data.nom;
-          state.prenom = action.payload.data.prenom;
-          state.adresse = action.payload.data.adresse;
-          state.email=action.payload.data.email;
-          state.telephone=action.payload.data.telephone;
-          state.entreprise=action.payload.data.entreprise;
-          state.error = null;
+          const { client, responsables } = action.payload.data;
+          state.nom = client.nom;
+          state.prenom = client.prenom;
+          state.adresse = client.adresse;
+          state.email = client.email;
+          state.telephone = client.telephone;
+          state.entreprise = client.entreprise;
+          state.responsables = responsables;
           state.updateSuccess = true;
           state.openSnack = true;
           //state.snackMsg ="les informations sont modifiées avec succès";
