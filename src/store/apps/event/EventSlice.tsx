@@ -12,8 +12,8 @@ interface EventListState {
   _id: UUID,
   designationEv: string,
   descriptionEv: string,
-  dateDebut: Date,
-  dateFin: Date,
+  dateDebut: string,
+  dateFin: string,
   heureDebut: string,
   heureFin: string,
 }
@@ -24,8 +24,8 @@ interface Eventstate {
   id:UUID,
   designationEv: string,
   descriptionEv: string,
-  dateDebut: Date,
-  dateFin: Date,
+  dateDebut: string,
+  dateFin: string,
   heureDebut: string,
   heureFin: string,
   active: Boolean,
@@ -43,8 +43,8 @@ const initialState: Eventstate = {
   id:"",
   designationEv: '',
   descriptionEv: '',
-  dateDebut: new Date(),
-  dateFin: new Date(),
+  dateDebut: '',
+  dateFin: '',
   heureDebut: '',
   heureFin: '',
   error: null,
@@ -93,11 +93,23 @@ export const fetchEventDataById = createAsyncThunk(
     }
   }
 );
+// const formatDateToISOString = (date: { toISOString: () => any; }) => date.toISOString();
 
+// export const fetchEventDataById = createAsyncThunk(
+//   'event/fetchEventDataById',
+//   async (eventId, { rejectWithValue }) => {
+//     try {
+//       const response = await api.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/evenement/${eventId}`);
+//       return response.data;
+//     } catch (error) {
+//       return rejectWithValue(error.response.data);
+//     }
+//   }
+// );
 
 
 export const updateEvent = createAsyncThunk(
-  'event/updateEventData',
+  'event/updateEvent',
   async ({ eventData, eventId }: { eventData: Eventstate, eventId: UUID }, thunkAPI) => {
     try {
       console.log('eventData', eventData)
@@ -142,18 +154,18 @@ export const eventSlice = createSlice({
         state.loading = true;
         state.designationEv = ""
         state.descriptionEv = ""
-        state.dateDebut = new Date();
-        state.dateFin = new Date();
+        state.dateDebut =""
+        state.dateFin = ""
         state.heureDebut = '';
         state.heureFin = '';
         state.error = null
       })
       .addCase(fetchEventDataById.fulfilled, (state, action) => {
         state.loading = false;
-        state.designationEv = action.payload.data.designation;
-        state.descriptionEv = action.payload.data.description;
-        state.dateDebut = new Date(action.payload.data.dateDebut);
-        state.dateFin = new Date(action.payload.data.dateFin);
+        state.designationEv = action.payload.data.designationEv;
+        state.descriptionEv = action.payload.data.descriptionEv;
+        state.dateDebut = new Date(action.payload.data.dateDebut).toISOString();
+        state.dateFin = new Date(action.payload.data.dateFin).toISOString();
         state.heureDebut = action.payload.data.heureDebut;
         state.heureFin = action.payload.data.heureFin;
         state.error = null;
@@ -162,8 +174,8 @@ export const eventSlice = createSlice({
         state.loading = false;
         state.designationEv = ""
         state.descriptionEv = ""
-        state.dateDebut = new Date();
-        state.dateFin = new Date();
+        state.dateDebut = ""
+        state.dateFin = ""
         state.heureDebut = '';
         state.heureFin = '';
         state.error = action.payload ? String(action.payload) : 'An error occurred'; // Utilisation de la valeur d'erreur renvoyée
@@ -187,10 +199,10 @@ export const eventSlice = createSlice({
       })
       .addCase(updateEvent.fulfilled, (state, action) => {
         state.loading = false;
-        state.designationEv = action.payload.data.designation;
-        state.descriptionEv = action.payload.data.description;
-        state.dateDebut = new Date(action.payload.data.dateDebut);
-        state.dateFin = new Date(action.payload.data.dateFin);
+        state.designationEv = action.payload.data.designationEv;
+        state.descriptionEv = action.payload.data.descriptionEv;
+        state.dateDebut = new Date(action.payload.data.dateDebut).toISOString();
+        state.dateFin = new Date(action.payload.data.dateFin).toISOString();
         state.heureDebut = action.payload.data.heureDebut;
         state.heureFin = action.payload.data.heureFin;
         state.error = null;

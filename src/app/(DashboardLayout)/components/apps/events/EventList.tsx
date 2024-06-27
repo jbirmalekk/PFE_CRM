@@ -200,7 +200,7 @@ const EventList = () => {
   }, []);
   
 
-  const handleEditEvent = (eventId: UUID) => {
+  const handleEditEvent = (eventId: String ) => {
     router.push(`/apps/event/updateEvent/${eventId}`);
   };
 

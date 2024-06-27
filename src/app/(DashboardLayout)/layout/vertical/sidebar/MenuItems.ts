@@ -282,14 +282,14 @@ const Menuitems: MenuitemsType[] = [
         children: [
           {
             id: uniqueId(),
-            title: "List Client",
-            href: "/apps/client-profile/client",
+            title: "List CRM",
+            href: "/apps/crm-list/crm",
           },
-          {
-            id: uniqueId(),
-            title: "Add Client",
-            href: "/apps/client-profile/addClient",
-          },
+          // {
+          //   id: uniqueId(),
+          //   title: "Add Client",
+          //   href: "/apps/client-profile/addClient",
+          // },
         ],
       },
       

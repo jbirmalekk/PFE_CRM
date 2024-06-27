@@ -17,16 +17,21 @@ const EventUpdate = (id: string) => {
   const router = useRouter();
   const dispatch = useDispatch();
 
-  const eventDetails = useSelector(state => state.eventReducer.events);
+  const designationEv = useSelector(state => state.eventReducer.designationEv);
+  const descriptionEv = useSelector(state => state.eventReducer.descriptionEv);
+  const dateDebut = useSelector(state => state.eventReducer.dateDebut);
+  const dateFin = useSelector(state => state.eventReducer.dateFin);
+  const heureDebut = useSelector(state => state.eventReducer.heureDebut);
+  const heureFin = useSelector(state => state.eventReducer.heureFin);
   const openSnack = useSelector(selectOpenSnack);
   const updateSuccess = useSelector(selectUpdateSuccess);
 
   const [designationEvState, setDesignationEvState] = useState('');
   const [descriptionEvState, setDescriptionEvState] = useState('')
-  const [dateDebut, setDateDebut] = useState('');
-  const [dateFin, setDateFin] = useState('');
-  const [heureDebut, setHeureDebut] = useState('');
-  const [heureFin, setHeureFin] = useState('');
+  const [dateDebutState, setDateDebutState] = useState('');
+  const [dateFinState, setDateFinState] = useState('');
+  const [heureDebutState, setHeureDebutState] = useState('');
+  const [heureFinState, setHeureFinState] = useState('');
   const [designationEvError, setDesignationEvError] = useState(false);
   const [descriptionEvError, setDescriptionEvError] = useState(false);
   const [snackMsg, setSnackMsg] = useState('');
@@ -40,16 +45,9 @@ const EventUpdate = (id: string) => {
     if (!id ) return;
     const fetchEventData = async () => {
         try {
-          const resultAction = await dispatch(fetchEventDataById(id));
-          const result = await resultAction;
-          if (result.payload) {
-            setDesignationEvState(result.payload.designationEv || '');
-            setDescriptionEvState(result.payload.descriptionEv || '');
-            setDateDebut(result.payload.dateDebut || '');
-            setDateFin(result.payload.dateFin || '');
-            setHeureDebut(result.payload.heureDebut || '');
-            setHeureFin(result.payload.heureFin || '');
-          }
+          const resultAction = dispatch(fetchEventDataById(id.id));
+          const result: any = await resultAction;
+         
         } catch (error) {
           console.error('Failed to fetch event data:', error);
         }
@@ -58,20 +56,58 @@ const EventUpdate = (id: string) => {
       fetchEventData();
   }, [id]);
 
+  useEffect(() => {
+    if(!designationEv)return
+    console.log('designationEv', designationEv)
+    setDesignationEvState(designationEv);
+  }, [designationEv]);
+  
+  useEffect(() => {
+    if(!descriptionEv)return
+    console.log('descriptionEv', descriptionEv)
+    setDescriptionEvState(descriptionEv);
+  }, [descriptionEv]);
+
+  useEffect(() => {
+    if (dateDebut) {
+      setDateDebutState(new Date(dateDebut).toISOString().substr(0, 10)); // Convert to ISO string and format as needed
+    }
+  }, [dateDebut]);
+  
+  useEffect(() => {
+    if (dateFin) {
+      setDateFinState(new Date(dateFin).toISOString().substr(0, 10)); // Convert to ISO string and format as needed
+    }
+  }, [dateFin]);
+  
+  
+
+  useEffect(() => {
+    if(!heureDebut)return
+    console.log('heureDebut', heureDebut)
+    setHeureDebutState(heureDebut);
+  }, [heureDebut]);
+
+  useEffect(() => {
+    if(!heureFin)return
+    console.log('Nom', heureFin)
+    setHeureFinState(heureFin);
+  }, [heureFin]);
+
   const handleSubmit = async () => {
     if (!validateForm()) return;
 
     try {
      
       await dispatch(updateEvent({ 
-        eventId: id, 
+        eventId: id.id, 
         eventData: {
           designationEv: designationEvState,
           descriptionEv: descriptionEvState,
-          dateDebut,
-          dateFin,
-          heureDebut,
-          heureFin,
+          dateDebut: new Date(dateDebutState).toISOString(),
+          dateFin: new Date(dateFinState).toISOString(),
+          heureDebut: heureDebutState,
+          heureFin : heureFinState,
         } 
       }));
       router.push('/apps/event/event');
@@ -164,8 +200,8 @@ const EventUpdate = (id: string) => {
                 type="date"
                 variant="outlined"
                 fullWidth
-                value={dateDebut}
-                onChange={(e) => setDateDebut(e.target.value)}
+                value={dateDebutState}
+                onChange={(e) => setDateDebutState(e.target.value)}
                 InputLabelProps={{
                   shrink: true,
                 }}
@@ -178,8 +214,8 @@ const EventUpdate = (id: string) => {
                 type="date"
                 variant="outlined"
                 fullWidth
-                value={dateFin}
-                onChange={(e) => setDateFin(e.target.value)}
+                value={dateFinState}
+                onChange={(e) => setDateFinState(e.target.value)}
                 InputLabelProps={{
                   shrink: true,
                 }}
@@ -192,8 +228,8 @@ const EventUpdate = (id: string) => {
                 type="time"
                 variant="outlined"
                 fullWidth
-                value={heureDebut}
-                onChange={(e) => setHeureDebut(e.target.value)}
+                value={heureDebutState}
+                onChange={(e) => setHeureDebutState(e.target.value)}
                 InputLabelProps={{
                   shrink: true,
                 }}
@@ -206,8 +242,8 @@ const EventUpdate = (id: string) => {
                 type="time"
                 variant="outlined"
                 fullWidth
-                value={heureFin}
-                onChange={(e) => setHeureFin(e.target.value)}
+                value={heureFinState}
+                onChange={(e) => setHeureFinState(e.target.value)}
                 InputLabelProps={{
                   shrink: true,
                 }}
