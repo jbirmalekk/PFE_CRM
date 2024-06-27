@@ -19,7 +19,7 @@ const ProfileTab = () => {
       to: '/apps/user-profile2/profile',
     },
     {
-      label: 'Teams',
+      label: 'List Users',
       icon: <IconUsers size="20" />,
       to: '/apps/user-profile2/teams',
     },

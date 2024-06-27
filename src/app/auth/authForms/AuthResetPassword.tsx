@@ -4,7 +4,7 @@ import CustomTextField from "@/app/(DashboardLayout)/components/forms/theme-elem
 import CustomFormLabel from "@/app/(DashboardLayout)/components/forms/theme-elements/CustomFormLabel";
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Box } from '@mui/material';
+import { Box, Grid } from '@mui/material';
 import axios from 'axios';
 import {SyntheticEvent } from 'react';
 export default function AuthResetPassword() {
@@ -34,7 +34,7 @@ export default function AuthResetPassword() {
       setMessage(response.data.status);
       console.log('response', response.status)
       if (response.status === 201) {
-        router.push('/auth/auth2/login');
+        router.push('/auth/login');
       }
     } catch (error) {
       setMessage('Error occurred while resetting password. Please try again.');
@@ -43,8 +43,8 @@ export default function AuthResetPassword() {
 
   return (
     <>
-      <Box display="flex" justifyContent="center">
-        <Stack mt={4} spacing={2} maxWidth="400px">
+      <Grid container spacing={2}>
+        <Grid item xs={12} >
           <CustomFormLabel htmlFor="reset-token">Code </CustomFormLabel>
           <CustomTextField
             id="reset-token"
@@ -54,7 +54,9 @@ export default function AuthResetPassword() {
             value={token}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setToken(e.target.value)}
           />
-          <CustomFormLabel htmlFor="reset-password">New Password</CustomFormLabel>
+        </Grid>
+        <Grid item xs={12} >
+        <CustomFormLabel htmlFor="reset-password">New Password</CustomFormLabel>
           <CustomTextField
             id="reset-password"
             type="password"
@@ -63,7 +65,9 @@ export default function AuthResetPassword() {
             value={password}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
           />
-          <CustomFormLabel htmlFor="reset-confirm-password">Confirm New Password</CustomFormLabel>
+        </Grid>
+        <Grid item xs={12} >
+        <CustomFormLabel htmlFor="reset-confirm-password">Confirm New Password</CustomFormLabel>
           <CustomTextField
             id="reset-confirm-password"
             type="password"
@@ -72,8 +76,11 @@ export default function AuthResetPassword() {
             value={confirmPassword}
             onChange={(e: React.ChangeEvent<HTMLInputElement>)=> setConfirmPassword(e.target.value)}
           />
+        </Grid>
+       
+        <Grid item xs={12} >
 
-          <Button
+        <Button
             color="primary"
             variant="contained"
             size="large"
@@ -85,8 +92,10 @@ export default function AuthResetPassword() {
           </Button>
 
           {message && <p>{message}</p>}
-        </Stack>
-      </Box>
+        </Grid>
+         
+        
+      </Grid>
     </>
   );
 }

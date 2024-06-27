@@ -13,12 +13,16 @@ import {
 } from "@tabler/icons-react";
 import ProfileTab from "./ProfileTab";
 import BlankCard from "../../../shared/BlankCard";
-import React from "react";
+import React, { SyntheticEvent, useEffect, useState } from "react";
 import Image from "next/image";
+import { useRouter } from 'next/router';
+import Cookies from 'js-cookie';
 
 const ProfileBanner = () => {
   const customizer = useSelector((state) => state.customizer);
   const br = `${customizer.borderRadius}px`;
+
+
 
   const ProfileImage = styled(Box)(() => ({
     backgroundImage: "linear-gradient(#50b2fc,#f44c66)",

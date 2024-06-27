@@ -17,6 +17,7 @@ import BlogCard from "@/app/(DashboardLayout)/components/dashboards/dashboard2/B
 import TopEmployess from "@/app/(DashboardLayout)/components/dashboards/dashboard2/TopEmployess";
 import UpcomingSchedules from "@/app/(DashboardLayout)/components/dashboards/dashboard2/UpcomingSchedules";
 
+
 export default function Dashboard2() {
   const [isLoading, setLoading] = useState(true);
   useEffect(() => {

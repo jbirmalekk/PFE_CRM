@@ -26,7 +26,7 @@ export default function AuthForgotPassword(){
       const { data } = response;
       console.log('data.status', data.status)
       if (response.status === 201) {
-        router.push('/auth/auth2/reset-password');
+        router.push('/auth/reset-password');
       }
     } catch (error) {
       setMessage('Error occurred while resetting password. Please try again.');
@@ -51,16 +51,18 @@ export default function AuthForgotPassword(){
         fullWidth
         style={{backgroundColor: 'green'}}
         onClick={handleSubmit}
+        
       >
         Reset Password
       </Button>
       <Button
         color="primary"
         size="large"
-        
+        variant="contained"
+        style={{backgroundColor: 'green'}}
         fullWidth
         component={Link}
-        href="/auth/auth2/reset-password"
+        href="/auth/reset-password"
       >
        Reset
       </Button>

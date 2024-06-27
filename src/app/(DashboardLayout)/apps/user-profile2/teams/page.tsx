@@ -1,28 +1,35 @@
-"use client"
-
+'use client'
+import Link from 'next/link';
+import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
-import Grid from '@mui/material/Grid';
+import Breadcrumb from '@/app/(DashboardLayout)/layout/shared/breadcrumb/Breadcrumb';
 import PageContainer from '@/app/(DashboardLayout)/components/container/PageContainer';
-import ProfileBanner from '@/app/(DashboardLayout)/components/apps/userprofile2/profile/ProfileBanner';
-import FollowerCard from '@/app/(DashboardLayout)/components/apps/userprofile2/teams/FollowerCard';
+import UserTableList from '@/app/(DashboardLayout)/components/apps/userprofile2/teams/UserTableList';
 
+const BCrumb = [
+  {
+    to: '/',
+    title: 'Home',
+  },
+  {
+    title: 'Users',
+  },
+];
 
-const Followers = () => {
+const SearchTable = () => {
   return (
-    <PageContainer title="Followers" description="this is Followers">
-     
-      <Grid container spacing={3}>
-        <Grid item sm={12}>
-          <ProfileBanner />
-        </Grid>
-        <Grid item sm={12}>
-          <Box mx={3}>
-          <FollowerCard />
-          </Box>
-        </Grid>
-      </Grid>
+    <PageContainer title="Search Table" description="this is Search Table">
+      {/* breadcrumb */}
+      <Breadcrumb title="Users  List" items={BCrumb} />
+      {/* end breadcrumb */}
+      <Box>
+        
+        <UserTableList />
+        
+        
+      </Box>
     </PageContainer>
   );
 };
 
-export default Followers;
+export default SearchTable;

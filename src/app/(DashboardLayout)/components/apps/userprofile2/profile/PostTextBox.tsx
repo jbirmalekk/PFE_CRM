@@ -19,7 +19,7 @@ import {
   IconUnderline,
   IconList,
 } from "@tabler/icons-react";
-import BlankCard from "../../../../components/shared/ChildCard";
+import BlankCard from "../../../shared/ChildCard";
 import { IconListNumbers } from "@tabler/icons-react";
 
 export const PostTextBox = () => {

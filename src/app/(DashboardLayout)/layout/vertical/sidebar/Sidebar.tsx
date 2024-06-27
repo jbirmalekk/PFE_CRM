@@ -16,11 +16,39 @@ import {
 import Scrollbar from "@/app/(DashboardLayout)/components/custom-scroll/Scrollbar";
 import { AppState } from "@/store/store";
 import { Icon } from "@iconify/react";
+import { useRouter } from 'next/navigation';
+import { SyntheticEvent, useEffect, useState } from 'react';
+import Cookies from 'js-cookie';
 
 export default function Sidebar() {
   const lgUp = useMediaQuery((theme: any) => theme.breakpoints.up("lg"));
   const customizer = useSelector((state: AppState) => state.customizer);
   const dispatch = useDispatch();
+  const router = useRouter();
+  const firstname = useSelector((state => state.authReducer.firstname))
+  const lastname = useSelector((state => state.authReducer.lastname))
+  const [fistnameState, setfistnameState] = useState("")
+  const [lastnameState, setlastnameState] = useState("")
+
+  useEffect(() => {
+    if (!firstname) return
+    console.log('firstname', firstname);
+    setfistnameState(firstname)
+    setlastnameState(lastname)
+  }, [firstname])
+
+  const handleSubmit = async (e: SyntheticEvent) => {
+    e.preventDefault();
+    try {
+      // Supprimer le token des cookies
+      Cookies.remove('token');
+      console.log('Token supprimé des cookies');
+      // Rediriger vers la page de connexion ou une autre page appropriée
+      router.push('/auth/login');
+    } catch (error) {
+      console.error('Erreur lors de la suppression du token des cookies', error);
+    }
+  }
   const theme = useTheme();
   const toggleWidth =
     customizer.isCollapse && !customizer.isSidebarHover
@@ -115,12 +143,21 @@ export default function Sidebar() {
                       src={"/images/profile/user5.jpg"}
                       sx={{ width: 45, height: 45 }}
                     />
-                    <Box ml={2}>
-                      <Typography variant="h5">Mike</Typography>
-                      <Typography variant="subtitle1">Admin</Typography>
-                    </Box>
+                    
+                    <div>
+                     {fistnameState ? (
+                       <>
+                         <h4>{fistnameState} {lastnameState} </h4>
+                        </>
+                      )  : (
+                       <>
+                       </>
+                      )
+                      }
+                    </div>
+                    
                   </Box>
-                  <IconButton color="primary" href="/auth/auth1/login">
+                  <IconButton color="primary" onClick={handleSubmit}>
                     <Icon
                       icon="solar:logout-line-duotone"
                       width={24}

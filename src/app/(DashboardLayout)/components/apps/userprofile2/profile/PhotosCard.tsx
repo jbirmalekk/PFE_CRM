@@ -2,7 +2,7 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import React, { useEffect } from "react";
-import BlankCard from "../../../../components/shared/BlankCard";
+import BlankCard from "../../../shared/BlankCard";
 import { IconBrandGithub, IconBrandReact } from "@tabler/icons-react";
 import Link from "next/link";
 

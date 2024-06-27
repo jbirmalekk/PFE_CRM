@@ -3,7 +3,7 @@ import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { IconTemplate, IconLayoutGridAdd, IconId } from "@tabler/icons-react";
-import BlankCard from "../../../../components/shared/BlankCard";
+import BlankCard from "../../../shared/BlankCard";
 
 const tasks = [
   {

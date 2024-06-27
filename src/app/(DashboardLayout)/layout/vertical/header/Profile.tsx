@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
@@ -12,34 +12,68 @@ import Cookies from 'js-cookie';
 import { Stack } from "@mui/system";
 import { useRouter } from 'next/navigation'
 import { SyntheticEvent } from 'react';
+import { useSelector } from "@/store/hooks";
+import { RootState } from "../../../../../store/store";
+import { useSSR } from "react-i18next";
 
 const profile = [
   {
-    href: "/apps/user-profile/profile",
+    href: "/forms/form-layout",
     title: "My Profile",
     subtitle: "Account Settings",
     icon: <Icon icon="solar:wallet-2-line-duotone" width="20" height="20" />,
     color: "primary",
   },
-  {
-    href: "/apps/email",
-    title: "My Inbox",
-    subtitle: "Messages & Emails",
-    icon: <Icon icon="solar:shield-minimalistic-line-duotone" width="20" height="20" />,
-    color: "success",
-  },
-  {
-    href: "/apps/notes",
-    title: "My Tasks",
-    subtitle: "To-do and Daily Tasks",
-    icon: <Icon icon="solar:card-2-line-duotone" width="20" height="20" />,
-    color: "error",
-  },
+  // {
+  //   href: "/apps/email",
+  //   title: "My Inbox",
+  //   subtitle: "Messages & Emails",
+  //   icon: <Icon icon="solar:shield-minimalistic-line-duotone" width="20" height="20" />,
+  //   color: "success",
+  // },
+  // {
+  //   href: "/apps/notes",
+  //   title: "My Tasks",
+  //   subtitle: "To-do and Daily Tasks",
+  //   icon: <Icon icon="solar:card-2-line-duotone" width="20" height="20" />,
+  //   color: "error",
+  // },
 ];
+// function getUser() {
+//   const user = 
+//   if (user) {
+//     try {
+//       // Parse la chaîne JSON en un objet
+//       const userObject = JSON.parse(user);
+//       // Vérifie si l'objet a les propriétés firstName et lastName
+//       if (userObject && userObject.firstName && userObject.lastName) {
+//         return userObject;
+//       }
+//     } catch (error) {
+//       console.error('Erreur lors de la conversion de la chaîne JSON en objet :', error);
+//     }
+//   }
+//   // Retourne null si aucune information utilisateur valide n'est trouvée
+//   return null;
+// }
+
+
+
+
 
 const Profile = () => {
   const router = useRouter();
+  const firstname = useSelector((state => state.authReducer.firstname))
+  const lastname = useSelector((state => state.authReducer.lastname))
+  const [fistnameState, setfistnameState] = useState("")
+  const [lastnameState, setlastnameState] = useState("")
 
+  useEffect(() => {
+    if (!firstname) return
+    console.log('firstname', firstname);
+    setfistnameState(firstname)
+    setlastnameState(lastname)
+  }, [firstname])
 
   const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
@@ -48,7 +82,7 @@ const Profile = () => {
       Cookies.remove('token');
       console.log('Token supprimé des cookies');
       // Rediriger vers la page de connexion ou une autre page appropriée
-      router.push('/auth/auth2/login');
+      router.push('/auth/login');
     } catch (error) {
       console.error('Erreur lors de la suppression du token des cookies', error);
     }
@@ -89,11 +123,21 @@ const Profile = () => {
             height: 45,
           }}
         />
-        
-        {lgUp ? <Box textAlign="left">
-          <Typography variant="h6" color="textPrimary" display="flex" alignItems="center"> Mike Nielsen</Typography>
-          <Typography variant="subtitle2" color="textSecondary"> Admin</Typography>
-        </Box> : ""}
+
+
+              <div>
+              {fistnameState ? (
+                <>
+                  <h4>Hello,{fistnameState} {lastnameState} </h4>
+                </>
+              ) : (
+                <>
+                  {/* Vous pouvez ajouter du contenu ici pour le cas où user n'est pas défini */}
+                </>
+              )
+              }
+            </div>
+
       </Button>
       {/* ------------------------------------------- */}
       {/* Message Dropdown */}
@@ -121,22 +165,19 @@ const Profile = () => {
             sx={{ width: 95, height: 95 }}
           />
           <Box>
-            <Typography variant="h6" color="textPrimary" fontWeight={600}>
-            Mike Nielsen
-            </Typography>
-            <Typography variant="subtitle2" color="textSecondary">
-            Admin
-            </Typography>
-            <Typography
-              variant="subtitle2"
-              color="textSecondary"
-              display="flex"
-              alignItems="center"
-              gap={1}
-            >
-              <Icon icon="solar:letter-line-duotone" width="15" height="15" />
-              info@spike.com
-            </Typography>
+            
+            <div>
+              {fistnameState ? (
+                <>
+                  <h4>Hello,{fistnameState} {lastnameState} </h4>
+                </>
+              ) : (
+                <>
+                  {/* Vous pouvez ajouter du contenu ici pour le cas où user n'est pas défini */}
+                </>
+              )
+              }
+            </div>
           </Box>
         </Stack>
         <Divider />
@@ -188,14 +229,14 @@ const Profile = () => {
         ))}
         <Box mt={2}>
           <Button
-            href="/auth/auth2/login"
+            //href="/auth/login"
             variant="contained"
             color="primary"
             fullWidth
             type="submit"
-            style={{backgroundColor: 'green'}}
+            style={{ backgroundColor: 'green' }}
             onClick={handleSubmit}
-        
+
           >
             Log out
           </Button>
