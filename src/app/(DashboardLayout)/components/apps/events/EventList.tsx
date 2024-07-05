@@ -96,29 +96,24 @@ const headCells: readonly HeadCell[] = [
     label: 'Description',
   },
   {
-    id: 'dateDebut',
+    id: 'delai',
     numeric: false,
     disablePadding: false,
-    label: 'Start Date',
+    label: 'Delai',
   },
   {
-    id: 'dateFin',
+    id: 'avancement',
     numeric: false,
     disablePadding: false,
-    label: 'End Date',
+    label: 'Avancement',
   },
   {
-    id: 'heureDebut',
+    id: 'order',
     numeric: false,
     disablePadding: false,
-    label: 'Start Time',
+    label: 'Order',
   },
-  {
-    id: 'heureFin',
-    numeric: false,
-    disablePadding: false,
-    label: 'End Time',
-  },
+  
  
   {
     id: 'Action',
@@ -280,7 +275,7 @@ const EventList = () => {
         aria-labelledby="alert-dialog-title"
         aria-describedby="alert-dialog-description"
       >
-        <DialogTitle id="alert-dialog-title">{"Voulez-vous supprimer ce group ?"}</DialogTitle>
+        <DialogTitle id="alert-dialog-title">{"Voulez-vous supprimer ce evenement ?"}</DialogTitle>
         <DialogContent>
           <DialogContentText id="alert-dialog-description">
             Êtes-vous sûr de vouloir supprimer ce evenement ?
@@ -358,10 +353,9 @@ const EventList = () => {
                         <TableCell>{index + 1}</TableCell> 
                         <TableCell>{row.designationEv}</TableCell>
                         <TableCell>{row.descriptionEv}</TableCell>
-                        <TableCell>{format(new Date(row.dateDebut), 'yyyy-MM-dd')}</TableCell>
-                        <TableCell>{format(new Date(row.dateFin), 'yyyy-MM-dd')}</TableCell>
-                        <TableCell>{row.heureDebut}</TableCell>
-                        <TableCell>{row.heureFin}</TableCell>
+                        <TableCell>{row.delai}</TableCell>
+                        <TableCell>{row.avancement}</TableCell>
+                        <TableCell>{row.order}</TableCell>
                     
                         
                         <TableCell>
@@ -384,7 +378,7 @@ const EventList = () => {
                 {rows && rows.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={6} align="center">
-                      No groups found
+                      No event found
                     </TableCell>
                   </TableRow>
                 )}

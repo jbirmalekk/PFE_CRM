@@ -19,19 +19,17 @@ const EventUpdate = (id: string) => {
 
   const designationEv = useSelector(state => state.eventReducer.designationEv);
   const descriptionEv = useSelector(state => state.eventReducer.descriptionEv);
-  const dateDebut = useSelector(state => state.eventReducer.dateDebut);
-  const dateFin = useSelector(state => state.eventReducer.dateFin);
-  const heureDebut = useSelector(state => state.eventReducer.heureDebut);
-  const heureFin = useSelector(state => state.eventReducer.heureFin);
+  const delai = useSelector(state => state.eventReducer.delai);
+  const avancement = useSelector(state => state.eventReducer.avancement);
+  const order = useSelector(state => state.eventReducer.order);
   const openSnack = useSelector(selectOpenSnack);
   const updateSuccess = useSelector(selectUpdateSuccess);
 
   const [designationEvState, setDesignationEvState] = useState('');
   const [descriptionEvState, setDescriptionEvState] = useState('')
-  const [dateDebutState, setDateDebutState] = useState('');
-  const [dateFinState, setDateFinState] = useState('');
-  const [heureDebutState, setHeureDebutState] = useState('');
-  const [heureFinState, setHeureFinState] = useState('');
+  const [delaiState, setDelaiState] = useState('');
+  const [avancementState, setAvancementState] = useState('');
+  const [orderState, setOrderState] = useState('');
   const [designationEvError, setDesignationEvError] = useState(false);
   const [descriptionEvError, setDescriptionEvError] = useState(false);
   const [snackMsg, setSnackMsg] = useState('');
@@ -69,30 +67,22 @@ const EventUpdate = (id: string) => {
   }, [descriptionEv]);
 
   useEffect(() => {
-    if (dateDebut) {
-      setDateDebutState(new Date(dateDebut).toISOString().substr(0, 10)); // Convert to ISO string and format as needed
-    }
-  }, [dateDebut]);
+    if(!order)return
+    console.log('order', order)
+    setOrderState(order);
+  }, [order]);
   
   useEffect(() => {
-    if (dateFin) {
-      setDateFinState(new Date(dateFin).toISOString().substr(0, 10)); // Convert to ISO string and format as needed
-    }
-  }, [dateFin]);
-  
-  
+    if(!delai)return
+    console.log('delai', delai)
+    setDelaiState(delai);
+  }, [delai]);
 
   useEffect(() => {
-    if(!heureDebut)return
-    console.log('heureDebut', heureDebut)
-    setHeureDebutState(heureDebut);
-  }, [heureDebut]);
-
-  useEffect(() => {
-    if(!heureFin)return
-    console.log('Nom', heureFin)
-    setHeureFinState(heureFin);
-  }, [heureFin]);
+    if(!avancement)return
+    console.log('avancement', avancement)
+    setAvancementState(avancement);
+  }, [avancement]);
 
   const handleSubmit = async () => {
     if (!validateForm()) return;
@@ -104,10 +94,9 @@ const EventUpdate = (id: string) => {
         eventData: {
           designationEv: designationEvState,
           descriptionEv: descriptionEvState,
-          dateDebut: new Date(dateDebutState).toISOString(),
-          dateFin: new Date(dateFinState).toISOString(),
-          heureDebut: heureDebutState,
-          heureFin : heureFinState,
+          delai: setDelaiState,
+          avancement : setAvancementState,
+          order : setOrderState,
         } 
       }));
       router.push('/apps/event/event');
@@ -194,61 +183,45 @@ const EventUpdate = (id: string) => {
               />
             </Grid>
             <Grid item lg={6} md={6} sm={12}>
-              <CustomFormLabel htmlFor="dateDebut-text">Start Date</CustomFormLabel>
+              <CustomFormLabel htmlFor="delai-text">Delai</CustomFormLabel>
               <TextField
-                id="dateDebut-text"
-                type="date"
+                id="delai-text"
                 variant="outlined"
                 fullWidth
-                value={dateDebutState}
-                onChange={(e) => setDateDebutState(e.target.value)}
+                value={delaiState}
+                onChange={(e) => setDelaiState(e.target.value)}
                 InputLabelProps={{
                   shrink: true,
                 }}
               />
             </Grid>
             <Grid item lg={6} md={6} sm={12}>
-              <CustomFormLabel htmlFor="dateFin-text">End Date</CustomFormLabel>
+              <CustomFormLabel htmlFor="avancement-text">Avancement</CustomFormLabel>
               <TextField
-                id="dateFin-text"
-                type="date"
+                id="avancement-text"
                 variant="outlined"
                 fullWidth
-                value={dateFinState}
-                onChange={(e) => setDateFinState(e.target.value)}
+                value={avancementState}
+                onChange={(e) => setAvancementState(e.target.value)}
                 InputLabelProps={{
                   shrink: true,
                 }}
               />
             </Grid>
             <Grid item lg={6} md={6} sm={12}>
-              <CustomFormLabel htmlFor="heureDebut-text">Start Time</CustomFormLabel>
+              <CustomFormLabel htmlFor="order-text">Order</CustomFormLabel>
               <TextField
-                id="heureDebut-text"
-                type="time"
+                id="order-text"
                 variant="outlined"
                 fullWidth
-                value={heureDebutState}
-                onChange={(e) => setHeureDebutState(e.target.value)}
+                value={orderState}
+                onChange={(e) => setOrderState(e.target.value)}
                 InputLabelProps={{
                   shrink: true,
                 }}
               />
             </Grid>
-            <Grid item lg={6} md={6} sm={12}>
-              <CustomFormLabel htmlFor="heureFin-text">End Time</CustomFormLabel>
-              <TextField
-                id="heureFin-text"
-                type="time"
-                variant="outlined"
-                fullWidth
-                value={heureFinState}
-                onChange={(e) => setHeureFinState(e.target.value)}
-                InputLabelProps={{
-                  shrink: true,
-                }}
-              />
-            </Grid>
+           
           </Grid>
           
         </form>

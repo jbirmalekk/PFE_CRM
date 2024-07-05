@@ -80,13 +80,15 @@ interface ClientListState {
       } catch (error) {
         throw error;
       }
-  
     }
   );
   
   export const fetchClientDataById = createAsyncThunk(
     'user/fetchClientDataById',
     async (clientId: UUID, thunkAPI) => {
+      if (!clientId) {
+        return thunkAPI.rejectWithValue('Client ID is undefined');
+      }
       try {
         const response = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/client/${clientId}`, {
           headers: {
@@ -222,4 +224,5 @@ export const clientSlice = createSlice({
   export const selectOpenSnack = (state: RootState) => state.clientReducer.openSnack;
   export const selectSnackMsg = (state: RootState) => state.clientReducer.snackMsg;
   export const selectUpdateSuccess = (state: RootState) => state.clientReducer.updateSuccess;
+  export const selectClients = (state: RootState) => state.clientReducer.clients;
 export default clientSlice.reducer;

@@ -10,7 +10,7 @@ import axios from 'axios';
 import Link from 'next/link';
 import CustomTextField from '../../../forms/theme-elements/CustomTextField';
 import CustomFormLabel from '../../../forms/theme-elements/CustomFormLabel';
-import { fetchModules } from '@/store/apps/module/ModuleSlice';
+
 import {
   fetchPermissions,
   selectPermissions,
@@ -28,10 +28,9 @@ const AddEvent = () => {
   const [designationEvError, setDesignationEvError] = useState(false);
   const [descriptionEv, setDescriptionEv] = useState('');
   const [descriptionEvError, setDescriptionEvError] = useState(false);
-  const [dateDebut, setDateDebut] = useState('');
-  const [dateFin, setDateFin] = useState('');
-  const [heureDebut, setHeureDebut] = useState('');
-  const [heureFin, setHeureFin] = useState('');
+  const [delai, setDelai] = useState('');
+  const [avancement, setAvancement] = useState('');
+  const [order, setOrder] = useState('');
   const openSnack = useSelector(selectOpenSnack);
   const snackMsg = useSelector(selectSnackMsg);
   const updateSuccess = useSelector(selectUpdateSuccess);
@@ -48,7 +47,7 @@ const AddEvent = () => {
     try {
      
   
-      const body = { designationEv, descriptionEv , dateDebut, dateFin, heureDebut, heureFin };
+      const body = { designationEv, descriptionEv , delai, avancement, order };
       const headers = { 'Content-Type': 'application/json' };
       const response = await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/evenement/createevenement`, body, { headers });
   
@@ -139,61 +138,45 @@ const AddEvent = () => {
               />
             </Grid>
             <Grid item lg={6} md={6} sm={12}>
-              <CustomFormLabel htmlFor="dateDebut-text">Start Date</CustomFormLabel>
+              <CustomFormLabel htmlFor="dateDebut-text">Delai</CustomFormLabel>
               <TextField
-                id="dateDebut-text"
-                type="date"
+                id="delai-text"
                 variant="outlined"
                 fullWidth
-                value={dateDebut}
-                onChange={(e) => setDateDebut(e.target.value)}
+                value={delai}
+                onChange={(e) => setDelai(e.target.value)}
                 InputLabelProps={{
                   shrink: true,
                 }}
               />
             </Grid>
             <Grid item lg={6} md={6} sm={12}>
-              <CustomFormLabel htmlFor="dateFin-text">End Date</CustomFormLabel>
+              <CustomFormLabel htmlFor="dateFin-text">Avancement</CustomFormLabel>
               <TextField
-                id="dateFin-text"
-                type="date"
+                id="avancement-text"
                 variant="outlined"
                 fullWidth
-                value={dateFin}
-                onChange={(e) => setDateFin(e.target.value)}
+                value={avancement}
+                onChange={(e) => setAvancement(e.target.value)}
                 InputLabelProps={{
                   shrink: true,
                 }}
               />
             </Grid>
             <Grid item lg={6} md={6} sm={12}>
-              <CustomFormLabel htmlFor="heureDebut-text">Start Time</CustomFormLabel>
+              <CustomFormLabel htmlFor="heureDebut-text">Order</CustomFormLabel>
               <TextField
-                id="heureDebut-text"
-                type="time"
+                id="order-text"
                 variant="outlined"
                 fullWidth
-                value={heureDebut}
-                onChange={(e) => setHeureDebut(e.target.value)}
+                value={order}
+                onChange={(e) => setOrder(e.target.value)}
                 InputLabelProps={{
                   shrink: true,
                 }}
               />
             </Grid>
-            <Grid item lg={6} md={6} sm={12}>
-              <CustomFormLabel htmlFor="heureFin-text">End Time</CustomFormLabel>
-              <TextField
-                id="heureFin-text"
-                type="time"
-                variant="outlined"
-                fullWidth
-                value={heureFin}
-                onChange={(e) => setHeureFin(e.target.value)}
-                InputLabelProps={{
-                  shrink: true,
-                }}
-              />
-            </Grid>
+           
           </Grid>
          
         </form>

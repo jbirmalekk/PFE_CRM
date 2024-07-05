@@ -279,18 +279,19 @@ const Menuitems: MenuitemsType[] = [
       {
         id: uniqueId(),
         title: "CRM",
-        children: [
-          {
-            id: uniqueId(),
-            title: "List CRM",
-            href: "/apps/crm-list/crm",
-          },
+        href: "/apps/crm-list/crm",
+        // children: [
+        //   {
+        //     id: uniqueId(),
+        //     title: "List CRM",
+        //     href: "/apps/crm-list/crm",
+        //   },
           // {
           //   id: uniqueId(),
           //   title: "Add Client",
           //   href: "/apps/client-profile/addClient",
           // },
-        ],
+        // ],
       },
       
     ],

@@ -254,5 +254,6 @@ export const { setOpenSnack, setUpdateSuccess } = usersSlice.actions;
 export const selectOpenSnack = (state: RootState) => state.userReducer.openSnack;
 export const selectSnackMsg = (state: RootState) => state.userReducer.snackMsg;
 export const selectUpdateSuccess = (state: RootState) => state.userReducer.updateSuccess;
+export const selectUsers = (state: RootState) => state.userReducer.users;
 
 export default usersSlice.reducer;

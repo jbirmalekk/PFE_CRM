@@ -12,10 +12,9 @@ interface EventListState {
   _id: UUID,
   designationEv: string,
   descriptionEv: string,
-  dateDebut: string,
-  dateFin: string,
-  heureDebut: string,
-  heureFin: string,
+  delai: string,
+  avancement: string,
+  order: number,
 }
 
 
@@ -24,12 +23,9 @@ interface Eventstate {
   id:UUID,
   designationEv: string,
   descriptionEv: string,
-  dateDebut: string,
-  dateFin: string,
-  heureDebut: string,
-  heureFin: string,
-  active: Boolean,
-  categorieId:UUID,
+  delai: string,
+  avancement: string,
+  order: number,
   error: string | null,
   openSnack: boolean,
   snackMsg: string,
@@ -43,10 +39,9 @@ const initialState: Eventstate = {
   id:"",
   designationEv: '',
   descriptionEv: '',
-  dateDebut: '',
-  dateFin: '',
-  heureDebut: '',
-  heureFin: '',
+  delai: '',
+  avancement: '',
+  order: 0,
   error: null,
   openSnack: false,
   snackMsg: '',
@@ -93,19 +88,8 @@ export const fetchEventDataById = createAsyncThunk(
     }
   }
 );
-// const formatDateToISOString = (date: { toISOString: () => any; }) => date.toISOString();
 
-// export const fetchEventDataById = createAsyncThunk(
-//   'event/fetchEventDataById',
-//   async (eventId, { rejectWithValue }) => {
-//     try {
-//       const response = await api.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/evenement/${eventId}`);
-//       return response.data;
-//     } catch (error) {
-//       return rejectWithValue(error.response.data);
-//     }
-//   }
-// );
+
 
 
 export const updateEvent = createAsyncThunk(
@@ -154,30 +138,27 @@ export const eventSlice = createSlice({
         state.loading = true;
         state.designationEv = ""
         state.descriptionEv = ""
-        state.dateDebut =""
-        state.dateFin = ""
-        state.heureDebut = '';
-        state.heureFin = '';
+        state.delai =""
+        state.avancement = '',
+        state.order = 0
         state.error = null
       })
       .addCase(fetchEventDataById.fulfilled, (state, action) => {
         state.loading = false;
         state.designationEv = action.payload.data.designationEv;
         state.descriptionEv = action.payload.data.descriptionEv;
-        state.dateDebut = new Date(action.payload.data.dateDebut).toISOString();
-        state.dateFin = new Date(action.payload.data.dateFin).toISOString();
-        state.heureDebut = action.payload.data.heureDebut;
-        state.heureFin = action.payload.data.heureFin;
+        state.delai =action.payload.data.delai;
+        state.avancement = action.payload.data.avancement;
+        state.order = action.payload.data.order;
         state.error = null;
       })
       .addCase(fetchEventDataById.rejected, (state, action) => {
         state.loading = false;
         state.designationEv = ""
         state.descriptionEv = ""
-        state.dateDebut = ""
-        state.dateFin = ""
-        state.heureDebut = '';
-        state.heureFin = '';
+        state.delai =""
+        state.avancement = '',
+        state.order = 0
         state.error = action.payload ? String(action.payload) : 'An error occurred'; // Utilisation de la valeur d'erreur renvoyée
       })
       //getAll
@@ -201,10 +182,9 @@ export const eventSlice = createSlice({
         state.loading = false;
         state.designationEv = action.payload.data.designationEv;
         state.descriptionEv = action.payload.data.descriptionEv;
-        state.dateDebut = new Date(action.payload.data.dateDebut).toISOString();
-        state.dateFin = new Date(action.payload.data.dateFin).toISOString();
-        state.heureDebut = action.payload.data.heureDebut;
-        state.heureFin = action.payload.data.heureFin;
+        state.delai =action.payload.data.delai;
+        state.avancement = action.payload.data.avancement;
+        state.order = action.payload.data.order;
         state.error = null;
         state.updateSuccess = true;
         state.openSnack = true;

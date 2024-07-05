@@ -207,12 +207,16 @@ const ClientList = () => {
     
   }, []);
   
+  
 
   const handleEditClient = (clientId: string) => {
-    // Fonction de gestion de clic pour la mise à jour de l'utilisateur
-    router.push(`/apps/client-profile/updateClient/${clientId}`); // Naviguer vers la page de mise à jour de l'utilisateur avec l'ID en tant que paramètre
+    if (!clientId) {
+      console.error('Client ID is undefined');
+      return;
+    }
+    router.push(`/apps/client-profile/updateClient/${clientId}`);
   };
-
+  
   const handleOpen = (clientId: string) => {
     setClientIdToDelete(clientId);
     setOpen(true);
