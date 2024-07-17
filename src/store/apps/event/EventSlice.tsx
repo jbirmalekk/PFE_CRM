@@ -8,6 +8,8 @@ import { RootState } from '@/store/store';
 
 
 interface EventListState {
+  userIds: boolean;
+  clientIds: boolean;
 
   _id: UUID,
   designationEv: string,

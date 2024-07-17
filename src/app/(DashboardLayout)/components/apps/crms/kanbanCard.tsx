@@ -1,5 +1,5 @@
-import React from 'react';
-import { Card, CardContent, Typography, Chip, Box } from '@mui/material';
+import React, { useEffect } from 'react';
+import { Card, CardContent, Typography, Box } from '@mui/material';
 import { makeStyles } from '@mui/styles';
 
 const useStyles = makeStyles({
@@ -31,13 +31,6 @@ const useStyles = makeStyles({
     gap: '4px',
     marginTop: '8px',
   },
-  priorityChip: {
-    position: 'absolute',
-    top: '8px',
-    right: '8px',
-    backgroundColor: '#e0e0e0',
-    color: '#000',
-  },
   lowPriority: {
     backgroundColor: '#2196F3',
   },
@@ -60,43 +53,53 @@ const KanbanCard = ({ event }) => {
     }
   };
 
+  useEffect(() => {
+    console.log('event', event);
+  }, [event]);
+
+  if (!event) {
+    return null; // Ajoutez une vérification pour s'assurer que les données de l'événement existent
+  }
+
   return (
     <Card className={classes.card}>
       <div className={`${classes.strip} ${getPriorityClass(event.priority)}`} />
       <CardContent className={classes.cardContent}>
-        <Typography variant="h6" gutterBottom>
-          {event.designationEv}
-        </Typography>
-        <Typography variant="body2" color="textSecondary">
-          {event.descriptionEv}
-        </Typography>
-        <Box className={classes.chipContainer}>
-          {event.labels && event.labels.map((label) => (
-            <Chip key={label} label={label} variant="outlined" size="small" />
-          ))}
-        </Box>
-        {event.client && (
-          <div>
-            <Typography variant="body2" color="textSecondary">
-              Client: {event.client.nom} {event.client.prenom}
+        {event.clients && event.clients.length > 0 && (
+          <>
+            <Typography variant="h6" gutterBottom>
+              {event.clients[0].nom} {event.clients[0].prenom}
             </Typography>
             <Typography variant="body2" color="textSecondary">
-              Entreprise: {event.client.entreprise || 'N/A'}
+              {event.descriptionEv}
+            </Typography>
+            <Box className={classes.chipContainer}>
+              {/* Affichage des labels ici s'ils sont présents */}
+            </Box>
+            <Typography variant="body2" color="textSecondary">
+              Entreprise: {event.clients[0].entreprise}
             </Typography>
             <Typography variant="body2" color="textSecondary">
-              Téléphone: {event.client.telephone || 'N/A'}
+              Téléphone: {event.clients[0].telephone}
             </Typography>
-          </div>
-        )}
-        {event.users && event.users.length > 0 && (
-          <Typography variant="body2" color="textSecondary">
-            Responsable: {event.users[0].firstname} {event.users[0].lastname}
-          </Typography>
-        )}
-        {event.date && (
-          <Typography variant="body2" color="textSecondary">
-            Date: {new Date(event.date).toLocaleDateString()}
-          </Typography>
+            {event.clients[0].crm && event.clients[0].crm.length > 0 && (
+              <>
+                {event.clients[0].crm[0].users && event.clients[0].crm[0].users.length > 0 && (
+                  <Typography variant="body2" color="textSecondary">
+                    Responsable: {event.clients[0].crm[0].users[0].firstname}
+                  </Typography>
+                )}
+                <Typography variant="body2" color="textSecondary">
+                  Date de création du CRM: {new Date(event.clients[0].crm[0].date).toLocaleDateString()}
+                </Typography>
+              </>
+            )}
+            {event.createdAt && (
+              <Typography variant="body2" color="textSecondary">
+                Date de création de l'événement: {new Date(event.createdAt).toLocaleDateString()}
+              </Typography>
+            )}
+          </>
         )}
       </CardContent>
     </Card>

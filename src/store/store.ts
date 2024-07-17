@@ -20,6 +20,7 @@ import GroupReducer from "./apps/group/GroupSlice";
 import ClientReducer from "./apps/client/ClientSlice";
 import ModuleReducer from "./apps/module/ModuleSlice";
 import EventReducer from "./apps/event/EventSlice";
+import CrmReducer from "./apps/crm/CrmSlice";
 import storage from 'redux-persist/lib/storage';
 import { persistStore, persistReducer } from 'redux-persist';
 
@@ -49,6 +50,7 @@ const rootReducer = combineReducers({
   clientReducer:ClientReducer,
   moduleReducer:ModuleReducer,
   eventReducer:EventReducer,
+  crmReducer:CrmReducer,
 });
 
 
@@ -76,6 +78,7 @@ export const store = configureStore({
     clientReducer:ClientReducer,
     moduleReducer:ModuleReducer,
     eventReducer:EventReducer,
+    crmReducer:CrmReducer,
   },
   devTools: process.env.NODE_ENV !== "production",
 });

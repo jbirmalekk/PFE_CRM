@@ -11,13 +11,15 @@ import { useSelector, useDispatch } from 'react-redux';
 import { fetchEvents, selectEvents } from '@/store/apps/event/EventSlice';
 import { fetchClients, selectClients } from '@/store/apps/client/ClientSlice';
 import { fetchUsers, selectUsers } from '@/store/apps/user/UserSlice';
-import KanbanCard from './KanbanCard';
+import { fetchCrms, selectCrm } from '@/store/apps/crm/CrmSlice';
+import KanbanCard from './kanbanCard';
 
 const CrmList = () => {
   const dispatch = useDispatch();
   const events = useSelector(selectEvents);
-  const clients = useSelector(selectClients);
   const users = useSelector(selectUsers);
+  const clients = useSelector(selectClients);
+  const crms = useSelector(selectCrm);
 
   const [modalIsOpen, setModalIsOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState('');
@@ -25,32 +27,63 @@ const CrmList = () => {
   const [selectedClient, setSelectedClient] = useState('');
   const [selectedDate, setSelectedDate] = useState('');
   const [crmData, setCrmData] = useState([]);
+  const [columns, setColumns] = useState({});
 
   useEffect(() => {
-    dispatch(fetchEvents());
-    dispatch(fetchClients());
-    dispatch(fetchUsers());
-    fetchCrmData();
-  }, [dispatch]);
+    const fetchClient = async () => {
+      try {
+        const resultAction = dispatch(fetchClients());
+        const result = await resultAction;
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    fetchClient();
+  }, []);
 
   useEffect(() => {
-    console.log('Events:', events);
-    console.log('Clients:', clients);
-    console.log('Users:', users);
+    const fetchEvent = async () => {
+      try {
+        const resultAction = dispatch(fetchEvents());
+        const result = await resultAction;
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    fetchEvent();
+  }, []);
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const resultAction = dispatch(fetchUsers());
+        const result = await resultAction;
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    fetchUser();
+  }, []);
+
+  useEffect(() => {
+    const fetchCrm = async () => {
+      try {
+        const resultAction = dispatch(fetchCrms());
+        const result = await resultAction;
+        console.log('result', result);
+        setCrmData(result.payload);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    fetchCrm();
+  }, []);
+
+  useEffect(() => {
     if (events.length > 0) {
       setSelectedEvent(events[0]._id);
     }
-  }, [events, clients, users]);
-
-  const fetchCrmData = async () => {
-    try {
-      const response = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/crm/`);
-      console.log('CRM Data:', response.data.data);
-      setCrmData(response.data.data);
-    } catch (error) {
-      console.error('Error fetching CRM data:', error);
-    }
-  };
+  }, [events]);
 
   const onDragEnd = (result) => {
     if (!result.destination) {
@@ -73,49 +106,79 @@ const CrmList = () => {
     setModalIsOpen(false);
   };
 
-  const handleAddClient = async () => {
+  const handleAddClient = async (e) => {
+    e.preventDefault();
+
     try {
-      const response = await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/crm/createCrm`, {
+      const newCrmEntry = {
         clientIds: [selectedClient],
         eventIds: [selectedEvent],
         userIds: [selectedUser],
         date: selectedDate,
-      });
+      };
+      console.log('New CRM Entry:', newCrmEntry); // Vérifiez la structure des données envoyées
+      const headers = { 'Content-Type': 'application/json' };
+      const response = await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/crm/createCrm`, newCrmEntry, { headers });
 
-      const newCrmEntry = response.data.data;
-      const client = clients.find(c => c._id === selectedClient);
-      newCrmEntry.client = client;
+      // Refetch the CRM data to update the state
+      const resultAction = await dispatch(fetchCrms());
+      console.log('Fetch CRMs Result:', resultAction.payload); // Vérifiez les données récupérées
+      setCrmData(resultAction.payload);
 
-      console.log('New CRM Entry:', newCrmEntry);
-
-      setCrmData([...crmData, newCrmEntry]);
       closeModal();
     } catch (error) {
-      console.error('Error adding client:', error);
+      console.error('Error during registration:', error);
     }
   };
-
-  const columns = events.reduce((acc, event) => {
-    if (!acc[event.designationEv]) {
-      acc[event.designationEv] = {
-        id: event.designationEv,
-        title: event.designationEv,
-        events: [],
-      };
-    }
-    acc[event.designationEv].events.push(event);
-    return acc;
-  }, {
-    clients: {
+  useEffect(() => {
+    if (!crmData) return;
+    if (!crmData.length) return;
+    if (!events) return;
+  
+    console.log('crmData', crmData);
+  
+    let columnState = {}; // Initialize as an object, not an array
+  
+    // Create a column for clients
+    columnState["clients"] = {
       id: 'clients',
       title: 'Clients',
-      events: crmData.filter(data => data.client).map(data => ({
-        ...data,
-        designationEv: `${data.client.nom} ${data.client.prenom}`,
-        descriptionEv: '',
-      })),
-    },
-  });
+      clients: crmData.flatMap(crmArray => crmArray.map(crm => ({
+        ...crm,
+        events: crm.evenements ? crm.evenements.map(event => event._id) : [] // Store event IDs for linking, ensure evenements exists
+      })))
+    };
+  
+    const eventsByDesignation = events.reduce((acc, event) => {
+      if (!acc[event.designationEv]) {
+        acc[event.designationEv] = [];
+      }
+      acc[event.designationEv].push(event);
+      return acc;
+    }, {});
+
+    for (const [designation, eventsArray] of Object.entries(eventsByDesignation)) {
+      columnState[designation] = {
+        id: designation,
+        title: designation,
+        cards: eventsArray.map(event => ({
+          ...event,
+          client: clients.find(client => client._id === event.clientId),
+          user: users.find(user => user._id === event.userId),
+          createdAt: new Date(event.createdAt).toLocaleDateString(),
+        }))
+      };
+    }
+  
+    setColumns(columnState);
+  
+  }, [crmData, events]);
+  
+
+  useEffect(() => {
+    if (!columns) return;
+    console.log('columns', columns);
+  }, [columns]);
 
   return (
     <div>
@@ -126,51 +189,77 @@ const CrmList = () => {
       </div>
 
       <DragDropContext onDragEnd={onDragEnd}>
-        <div style={{ display: 'flex' }}>
-          {Object.entries(columns).map(([columnId, column]) => (
-            <div key={column.id} style={{ margin: 8 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <h2>{column.title}</h2>
-              </div>
-              <Droppable droppableId={column.id}>
-                {(provided) => (
-                  <div
-                    ref={provided.innerRef}
-                    {...provided.droppableProps}
-                    style={{
-                      background: '#f2f2f2',
-                      padding: 8,
-                      width: 250,
-                      minHeight: 500,
-                    }}
-                  >
-                    {column.events.map((event, index) => (
-                      <Draggable key={event._id} draggableId={event._id} index={index}>
-                        {(provided) => (
-                          <div
-                            ref={provided.innerRef}
-                            {...provided.draggableProps}
-                            {...provided.dragHandleProps}
-                            style={{
-                              userSelect: 'none',
-                              margin: '0 0 8px 0',
-                              ...provided.draggableProps.style,
-                            }}
-                          >
-                            <KanbanCard event={event} />
-                          </div>
-                        )}
-                      </Draggable>
-                    ))}
-                    {provided.placeholder}
-                  </div>
-                )}
-              </Droppable>
-            </div>
-          ))}
+  <div style={{ display: 'flex' }}>
+    {Object.entries(columns).map(([columnId, column]) => (
+      <div key={column.id} style={{ margin: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <h2>{column.title}</h2>
         </div>
-      </DragDropContext>
+        <Droppable droppableId={column.id}>
+          {(provided) => (
+            <div
+              ref={provided.innerRef}
+              {...provided.droppableProps}
+              style={{
+                background: '#f2f2f2',
+                padding: 8,
+                width: 250,
+                minHeight: 500,
+              }}
+            >
+              {columnId === 'clients' ? (
+                column.clients?.map((client, index) => (
+                  <Draggable key={client._id} draggableId={client._id} index={index}>
+                    {(provided) => (
+                      <div
+                        ref={provided.innerRef}
+                        {...provided.draggableProps}
+                        {...provided.dragHandleProps}
+                        style={{
+                          userSelect: 'none',
+                          margin: '0 0 8px 0',
+                          ...provided.draggableProps.style,
+                        }}
+                      >
+                        <div>{client.nom} {client.prenom}</div>
+                        <div>{client.detail}</div>
+                      </div>
+                    )}
+                  </Draggable>
+                ))
+              ) : (
+                // Check if column.events is defined before using Object.values and flatMap
+                column.events && Object.values(column.events).flatMap(events => 
+                  events.map((event, index) => (
+                    <Draggable key={event._id} draggableId={event._id} index={index}>
+                      {(provided) => (
+                        <div
+                          ref={provided.innerRef}
+                          {...provided.draggableProps}
+                          {...provided.dragHandleProps}
+                          style={{
+                            userSelect: 'none',
+                            margin: '0 0 8px 0',
+                            ...provided.draggableProps.style,
+                          }}
+                        >
+                          <KanbanCard event={event} index={index} />
+                        </div>
+                      )}
+                    </Draggable>
+                  ))
+                )
+              )}
+              {provided.placeholder}
+            </div>
+          )}
+        </Droppable>
+      </div>
+    ))}
+  </div>
+</DragDropContext>
 
+ 
       <Modal open={modalIsOpen} onClose={closeModal}>
         <Box sx={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 400, bgcolor: 'background.paper', boxShadow: 24, p: 4 }}>
           <h2>Ajouter Client</h2>
