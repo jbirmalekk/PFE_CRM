@@ -140,16 +140,18 @@ const CrmList = () => {
     let columnState = {}; // Initialize as an object, not an array
   
     // Create a column for clients
+    const clientsCrm = crmData.filter(crm => !crm.crm || crm.crm.length === 0);
+
     columnState["clients"] = {
       id: 'clients',
       title: 'Clients',
-      clients: crmData.flatMap(crmArray => crmArray.map(crm => ({
-        ...crm,
-        events: crm.evenements ? crm.evenements.map(event => event._id) : [] // Store event IDs for linking, ensure evenements exists
-      })))
+      clients: clientsCrm.map(client => ({
+        ...client,
+        events: client.evenements ? client.evenements.map(event => event._id) : [] // Store event IDs for linking, ensure evenements exists
+      }))
     };
   
-    const eventsByDesignation = events.reduce((acc, event) => {
+     const eventsByDesignation = events.reduce((acc, event) => {
       if (!acc[event.designationEv]) {
         acc[event.designationEv] = [];
       }
@@ -188,76 +190,74 @@ const CrmList = () => {
         </Button>
       </div>
 
+      
       <DragDropContext onDragEnd={onDragEnd}>
-  <div style={{ display: 'flex' }}>
-    {Object.entries(columns).map(([columnId, column]) => (
-      <div key={column.id} style={{ margin: 8 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <h2>{column.title}</h2>
-        </div>
-        <Droppable droppableId={column.id}>
-          {(provided) => (
-            <div
-              ref={provided.innerRef}
-              {...provided.droppableProps}
-              style={{
-                background: '#f2f2f2',
-                padding: 8,
-                width: 250,
-                minHeight: 500,
-              }}
-            >
-              {columnId === 'clients' ? (
-                column.clients?.map((client, index) => (
-                  <Draggable key={client._id} draggableId={client._id} index={index}>
-                    {(provided) => (
-                      <div
-                        ref={provided.innerRef}
-                        {...provided.draggableProps}
-                        {...provided.dragHandleProps}
-                        style={{
-                          userSelect: 'none',
-                          margin: '0 0 8px 0',
-                          ...provided.draggableProps.style,
-                        }}
-                      >
-                        <div>{client.nom} {client.prenom}</div>
-                        <div>{client.detail}</div>
-                      </div>
+        <div style={{ display: 'flex' }}>
+          {Object.entries(columns).map(([columnId, column]) => (
+            <div key={column.id} style={{ margin: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <h2>{column.title}</h2>
+              </div>
+              <Droppable droppableId={column.id}>
+                {(provided) => (
+                  <div
+                    ref={provided.innerRef}
+                    {...provided.droppableProps}
+                    style={{
+                      background: '#f2f2f2',
+                      padding: 8,
+                      width: 250,
+                      minHeight: 500,
+                    }}
+                  >
+                    {columnId === 'clients' ? (
+                      column.clients.map((client, index) => (
+                        <Draggable key={client._id} draggableId={client._id} index={index}>
+                          {(provided) => (
+                            <div
+                              ref={provided.innerRef}
+                              {...provided.draggableProps}
+                              {...provided.dragHandleProps}
+                              style={{
+                                userSelect: 'none',
+                                margin: '0 0 8px 0',
+                                ...provided.draggableProps.style,
+                              }}
+                            >
+                              <KanbanCard client={client} events={client.events} />
+                            </div>
+                          )}
+                        </Draggable>
+                      ))
+                    ) : (
+                      column.cards.map((event, index) => (
+                        <Draggable key={event._id} draggableId={event._id} index={index}>
+                          {(provided) => (
+                            <div
+                              ref={provided.innerRef}
+                              {...provided.draggableProps}
+                              {...provided.dragHandleProps}
+                              style={{
+                                userSelect: 'none',
+                                margin: '0 0 8px 0',
+                                ...provided.draggableProps.style,
+                              }}
+                            >
+                              <KanbanCard event={event} />
+                            </div>
+                          )}
+                        </Draggable>
+                      ))
                     )}
-                  </Draggable>
-                ))
-              ) : (
-                // Check if column.events is defined before using Object.values and flatMap
-                column.events && Object.values(column.events).flatMap(events => 
-                  events.map((event, index) => (
-                    <Draggable key={event._id} draggableId={event._id} index={index}>
-                      {(provided) => (
-                        <div
-                          ref={provided.innerRef}
-                          {...provided.draggableProps}
-                          {...provided.dragHandleProps}
-                          style={{
-                            userSelect: 'none',
-                            margin: '0 0 8px 0',
-                            ...provided.draggableProps.style,
-                          }}
-                        >
-                          <KanbanCard event={event} index={index} />
-                        </div>
-                      )}
-                    </Draggable>
-                  ))
-                )
-              )}
-              {provided.placeholder}
+                    {provided.placeholder}
+                  </div>
+                )}
+              </Droppable>
             </div>
-          )}
-        </Droppable>
-      </div>
-    ))}
-  </div>
-</DragDropContext>
+          ))}
+        </div>
+      </DragDropContext>
+
 
  
       <Modal open={modalIsOpen} onClose={closeModal}>

@@ -39,7 +39,7 @@ const useStyles = makeStyles({
   },
 });
 
-const KanbanCard = ({ event }) => {
+const KanbanCard = ({ client }) => {
   const classes = useStyles();
 
   const getPriorityClass = (priority) => {
@@ -54,53 +54,31 @@ const KanbanCard = ({ event }) => {
   };
 
   useEffect(() => {
+    if(!client)return
     console.log('event', event);
-  }, [event]);
+    console.log('client', client);
 
-  if (!event) {
-    return null; // Ajoutez une vérification pour s'assurer que les données de l'événement existent
-  }
+  }, [event, client]);
 
   return (
     <Card className={classes.card}>
-      <div className={`${classes.strip} ${getPriorityClass(event.priority)}`} />
+      <div className={`${classes.strip} ${getPriorityClass(client?.priority)}`} />
       <CardContent className={classes.cardContent}>
-        {event.clients && event.clients.length > 0 && (
+         {client && (
           <>
-            <Typography variant="h6" gutterBottom>
-              {event.clients[0].nom} {event.clients[0].prenom}
-            </Typography>
-            <Typography variant="body2" color="textSecondary">
-              {event.descriptionEv}
-            </Typography>
-            <Box className={classes.chipContainer}>
-              {/* Affichage des labels ici s'ils sont présents */}
-            </Box>
-            <Typography variant="body2" color="textSecondary">
-              Entreprise: {event.clients[0].entreprise}
-            </Typography>
-            <Typography variant="body2" color="textSecondary">
-              Téléphone: {event.clients[0].telephone}
-            </Typography>
-            {event.clients[0].crm && event.clients[0].crm.length > 0 && (
-              <>
-                {event.clients[0].crm[0].users && event.clients[0].crm[0].users.length > 0 && (
-                  <Typography variant="body2" color="textSecondary">
-                    Responsable: {event.clients[0].crm[0].users[0].firstname}
-                  </Typography>
-                )}
-                <Typography variant="body2" color="textSecondary">
-                  Date de création du CRM: {new Date(event.clients[0].crm[0].date).toLocaleDateString()}
-                </Typography>
-              </>
-            )}
-            {event.createdAt && (
-              <Typography variant="body2" color="textSecondary">
-                Date de création de l'événement: {new Date(event.createdAt).toLocaleDateString()}
-              </Typography>
-            )}
+            <Typography variant="h6">  {client[0]._id}</Typography>
+            <Typography variant="body2">Télèphone: {client.telephone}</Typography>
+            <Typography variant="body2">Entreprise: {client.entreprise}</Typography>
+            <Typography variant="body2">Date: {client?.date}</Typography>
           </>
         )}
+        {/* {event && ( 
+          <>
+            <Typography variant="body2">Responsable: {event?.user?.firstname} {event?.user?.lastname}</Typography>
+            <Typography variant="body2">Date: {new Date(event.date).toLocaleDateString()}</Typography>
+            <Typography variant="body2">Avancement: {event.avancement}%</Typography>
+          </> */}
+        {/* )} */}
       </CardContent>
     </Card>
   );

@@ -77,6 +77,23 @@ export const fetchCrms = createAsyncThunk(
   }
 );
 
+export const fetchPlans = createAsyncThunk(
+  'plan/fetchPlans',
+  async () => {
+    try {
+      const response = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/plan/`);
+
+      if (!response.data) {
+        throw new Error('Failed to fetch CRM data');
+      }
+
+      return response.data
+    } catch (error) {
+      throw error;
+    }
+  }
+);
+
 const crmSlice = createSlice({
   name: 'crm',
   initialState,
