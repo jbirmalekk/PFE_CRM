@@ -15,7 +15,7 @@ interface EventListState {
   designationEv: string,
   descriptionEv: string,
   delai: string,
-  avancement: string,
+  avancement: number,
   order: number,
 }
 
@@ -26,7 +26,7 @@ interface Eventstate {
   designationEv: string,
   descriptionEv: string,
   delai: string,
-  avancement: string,
+  avancement: number,
   order: number,
   error: string | null,
   openSnack: boolean,
@@ -42,7 +42,7 @@ const initialState: Eventstate = {
   designationEv: '',
   descriptionEv: '',
   delai: '',
-  avancement: '',
+  avancement: 0,
   order: 0,
   error: null,
   openSnack: false,

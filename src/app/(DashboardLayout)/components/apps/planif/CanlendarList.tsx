@@ -3,76 +3,185 @@ import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import interactionPlugin from "@fullcalendar/interaction";
-import { Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, InputLabel, ListItemText, MenuItem, Select, TextField } from "@mui/material";
+import { Chip, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, InputLabel, ListItemText, MenuItem, Select, TextField, TextFieldProps } from "@mui/material";
 import { fetchEvents, selectEvents } from '@/store/apps/event/EventSlice';
 import { fetchClients, selectClients } from '@/store/apps/client/ClientSlice';
 import { fetchUsers, selectUsers } from '@/store/apps/user/UserSlice';
+import { fetchPlans, updatePlan, fetchPlanDataById } from '@/store/apps/crm/CrmSlice';
 import { useDispatch, useSelector } from "react-redux";
-import axios from 'axios';
+import { useRouter } from 'next/navigation';
+import UpdatePlan from "@/app/(DashboardLayout)/components/apps/planif/UpdatePlan";
+import Tooltip from '@mui/material/Tooltip';
+import 'dayjs/locale/en-gb';
+import AddPlan from '@/app/(DashboardLayout)/components/apps/planif/AddPlan';
 const CalendarComponent = () => {
+    const router = useRouter();
+
     // États pour gérer les événements et les données liées
     const [selectedEvent, setSelectedEvent] = useState(null);
     const [openDialog, setOpenDialog] = useState(false);
     const [events, setEvents] = useState([]);
+    const [calendarEvents, setCalendarEvents] = useState([]);
     const dispatch = useDispatch();
-
+    const plans = useSelector((state) => state.crmReducer.crm);
     const event = useSelector(selectEvents);
     const users = useSelector(selectUsers);
     const clients = useSelector(selectClients);
     const [selectedClient, setSelectedClient] = useState('');
     const [selectedUser, setSelectedUser] = useState([]); // Initialisez comme un tableau vide
     const [selectedEventt, setSelectedEventt] = useState('');
+    const [startDate, setStartDate] = useState(''); // Initialize startDate
+    const [endDate, setEndDate] = useState(''); // Initialize endDate
     const [startTime, setStartTime] = useState('');
     const [endTime, setEndTime] = useState('');
     const [description, setDescription] = useState('');
     const [type, setType] = useState('');
     const [meet, setMeet] = useState('');
     const [address, setAddress] = useState('');
-
+    const [listEvents, setlistEvents] = useState([]);
+    const [isUpdate, setisUpdate] = useState(false);
     const isMobile = typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches;
+    useEffect(() => {
+        if (!clients) return
+        console.log('clients', clients)
+    }, [clients])
+    const headerStyles = {
+        '.fc-toolbar-title': {
+            color: '#28a745', // Green color for title
+        },
+        '.fc-prev-button, .fc-next-button': {
+            color: '#28a745', // Green color for navigation arrows
+        },
+        '.fc-button-primary': {
+            backgroundColor: '#28a745', // Green color for buttons
+            borderColor: '#28a745',
+            color: '#fff', // White text
+        },
+        '.fc-button-primary:hover': {
+            backgroundColor: '#218838', // Darker green on hover
+            borderColor: '#1e7e34',
+        }
+    };
+    useEffect(() => {
+        if (!plans) return
+        console.log('plans', plans)
+        // setlistEvents(plans)
+        let currentEvents: ((prevState: never[]) => never[]) | { id: any; description: any; start: string; end: string; classNames: string[]; }[] = [];
+        plans.forEach((plan: { _id: any; description: any; startDate: string | number | Date; endDate: string | number | Date; startTime: string | number | Date; endTime: string | number | Date; client: Array; users: Array; type: String; meet: String, address: String; evenements: Array }) => {
+            // Ensure that the fields exist in the plan objecttype: plan.type || '',
+            console.log('plans', plans)
+            let element = {
+                id: plan._id,
+                description: plan.description || 'No Description',
+                start: plan.startDate ? new Date(plan.startDate).toISOString() : new Date().toISOString(),
+                end: plan.endDate ? new Date(plan.endDate).toISOString() : new Date().toISOString(),
+                startTime: plan.startTime ? new Date(plan.startTime).toLocaleTimeString('fr-CA') : new Date().toLocaleTimeString('fr-CA'),
+                endTime: plan.endTime ? new Date(plan.endTime).toLocaleTimeString('fr-CA') : new Date().toLocaleTimeString('fr-CA'),
+                client: plan.client,
+                responsable: plan.users,
+                type: plan.type,
+                meet: plan.meet,
+                address: plan.address,
+                evenements: plan.evenements,
+                // classNames: ['green-event'],
+
+            };
+            console.log('plan.client', plans[0].client)
+            console.log('element', element)
+            currentEvents.push(element);
+        });
+        setCalendarEvents(currentEvents);
+    }, [plans])
+
+
+    // const handleEvents = (plans: any[]) => {
+    //     let currentEvents: ((prevState: never[]) => never[]) | { id: any; description: any; start: string; end: string; classNames: string[]; }[] = [];
+    //     plans.forEach((plan: { _id: any; description: any; startDate: string | number | Date; endDate: string | number | Date; startTime: string | number | Date; endTime: string | number | Date; client: Array; users: Array; type: String; meet: String, address: String; evenements: Array }) => {
+    //         // Ensure that the fields exist in the plan objecttype: plan.type || '',
+    //         console.log('plans', plans)
+    //         let element = {
+    //             id: plan._id,
+    //             description: plan.description || 'No Description',
+    //             start: plan.startDate ? new Date(plan.startDate).toISOString() : new Date().toISOString(),
+    //             end: plan.endDate ? new Date(plan.endDate).toISOString() : new Date().toISOString(),
+    //             startTime: plan.startTime ? new Date(plan.startTime).toLocaleTimeString('fr-CA') : new Date().toLocaleTimeString('fr-CA'),
+    //             endTime: plan.endTime ? new Date(plan.endTime).toLocaleTimeString('fr-CA') : new Date().toLocaleTimeString('fr-CA'),
+    //             client: plan.client,
+    //             responsable: plan.users,
+    //             type: plan.type,
+    //             meet: plan.meet,
+    //             address: plan.address,
+    //             evenements: plan.evenements,
+    //             // classNames: ['green-event'],
+
+    //         };
+    //         console.log('plan.client', plans[0].client)
+    //         console.log('element', element)
+    //         currentEvents.push(element);
+    //     });
+    //     setCalendarEvents(currentEvents);
+    // };
 
     useEffect(() => {
         const fetchClient = async () => {
-          try {
-            const resultAction = dispatch(fetchClients());
-            const result = await resultAction;
-          } catch (error) {
-            console.error(error);
-          }
+            try {
+                const resultAction = dispatch(fetchClients());
+                const result = await resultAction;
+            } catch (error) {
+                console.error(error);
+            }
         };
         fetchClient();
-      }, [dispatch]);
-    
-      useEffect(() => {
+    }, []);
+
+    useEffect(() => {
         const fetchEvent = async () => {
-          try {
-            const resultAction = dispatch(fetchEvents());
-            const result = await resultAction;
-            setEvents(result.payload.map(ev => ({
-                id: ev._id,
-                title: ev.designationEv,
-                start: new Date(ev.startDate),
-                end: new Date(ev.endDate),
-                classNames: ['pinned-day'] // Ajoutez une classe personnalisée
-            })));
-          } catch (error) {
-            console.error(error);
-          }
+            try {
+                const resultAction = dispatch(fetchEvents());
+                const result = await resultAction;
+
+            } catch (error) {
+                console.error(error);
+            }
         };
         fetchEvent();
-      }, [dispatch]);
-    
-      useEffect(() => {
+    }, []);
+
+    useEffect(() => {
         const fetchUser = async () => {
-          try {
-            const resultAction = dispatch(fetchUsers());
-            const result = await resultAction;
-          } catch (error) {
-            console.error(error);
-          }
+            try {
+                const resultAction = dispatch(fetchUsers());
+                const result = await resultAction;
+            } catch (error) {
+                console.error(error);
+            }
         };
         fetchUser();
-      }, [dispatch]);
+    }, []);
+
+    useEffect(() => {
+        if (!plans) return
+        console.log('plans', plans)
+    }, [plans])
+
+    useEffect(() => {
+        const fetchPlan = async () => {
+            try {
+                const resultAction = await dispatch(fetchPlans());
+                const result = resultAction.payload;
+                if (result && result.data && Array.isArray(result.data)) {
+                    console.log("Fetched Plans:", result.data);
+                    // handleEvents(result.data);
+                } else {
+                    console.error("Plans data is not in expected format:", result);
+                }
+            } catch (error) {
+                console.error("Error fetching plans:", error);
+            }
+        };
+        fetchPlan();
+    }, []);
+
 
     // Gérer l'ouverture et la fermeture de la modal
     const handleOpenModal = (event: React.SetStateAction<null>) => {
@@ -86,6 +195,8 @@ const CalendarComponent = () => {
         setSelectedClient('');
         setSelectedUser([]); // Réinitialisez à un tableau vide
         setSelectedEventt('');
+        setStartDate(''); // Réinitialisez startDate
+        setEndDate(''); // Réinitialisez endDate
         setStartTime('');
         setEndTime('');
         setDescription('');
@@ -94,82 +205,128 @@ const CalendarComponent = () => {
         setAddress('');
     };
 
+
     const handleEventClick = (clickInfo) => {
-        const event = {
-            id: clickInfo.event.id,
-            title: clickInfo.event.title,
-            start: clickInfo.event.startStr,
-            end: clickInfo.event.endStr,
-            description: clickInfo.event.extendedProps.description || "No description",
-        };
-        setSelectedEvent(event);
-        setOpenDialog(true);
+        let currentElement = calendarEvents.filter((event) => event.id == clickInfo.event.id)[0];
+        console.log('currentElement', currentElement)
+        // console.log('info', clickInfo)
+        // console.log('info.event', clickInfo.event)
+        console.log('calendarEvents', calendarEvents)
+        if (currentElement) {
+
+            const event = {
+                id: currentElement.id,
+                start: currentElement.startDate ? new Date(currentElement.startDate).toISOString() : new Date().toISOString(),
+                end: currentElement.endDate ? new Date(currentElement.endDate).toISOString() : new Date().toISOString(),
+                startTime: currentElement.startTime ? new Date(currentElement.startTime).toLocaleTimeString('fr-CA') : new Date().toLocaleTimeString('fr-CA'),
+                endTime: currentElement.endTime ? new Date(currentElement.endTime).toLocaleTimeString('fr-CA') : new Date().toLocaleTimeString('fr-CA'),
+                description: currentElement.description,
+                client: currentElement.client,
+                responsable: currentElement.responsable,
+                type: currentElement.type,
+                meet: currentElement.meet,
+                address: currentElement.address,
+                evenements: currentElement.evenements,
+            };
+
+            console.log('event', event);
+
+            setSelectedEvent(event);
+            setSelectedClient(event.client[0]._id);
+            setSelectedEventt(event.evenements[0]._id);
+            setSelectedUser(event.responsable[0]._id);
+            setStartDate(new Date(event.start).toLocaleDateString('fr-CA'));
+            setEndDate(new Date(event.end).toLocaleDateString('fr-CA'));
+            setStartTime(event.startTime);
+            setEndTime(event.endTime);
+            setDescription(event.description);
+            setType(event.type);
+            setMeet(event.meet || '');
+            setAddress(event.address || '');
+            setisUpdate(true)
+            setOpenDialog(true);
+            console.log('selectedEvent.client[0]._id', typeof (event.client[0]._id))
+        }
+    };
+    useEffect(() => {
+        if (!selectedEvent) return
+        console.log('selectedEvent', selectedEvent)
+    },[selectedEvent])
+    const renderEventContent = (eventInfo) => {
+        let currentElement = calendarEvents.filter((event) => event.id == eventInfo.event.id)[0];
+
+        const title = currentElement.description;
+        const startTime = new Date(currentElement.start).toLocaleTimeString('fr-CA', {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+
+        return (
+            <div style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+                {/* Adding the checkbox */}
+                <Tooltip
+                    title={
+                        <div>
+                            <div><strong>Event :</strong> {currentElement.description}</div>
+                        </div>
+                    }
+                    arrow
+                >
+                    <Chip
+                        style={{
+
+                            color: '#ffffff',           // White text color
+                            borderRadius: '0px',       // Rounded corners
+                            padding: '5px 10px'         // Padding inside the Chip
+                        }}
+                        className="text-truncate w-100"
+                        variant="filled"
+                        label={
+                            <div style={{ display: 'flex', alignItems: 'center', fontSize: '0.875rem', fontWeight: 'bold' }}>
+                                <span style={{ marginRight: '5px', color: '#FFD700' }}>{startTime}</span> {/* Gold color for time */}
+                                <span>{title}</span>
+                            </div>
+                        }
+                        size="small"
+                    />
+                </Tooltip>
+            </div>
+        );
     };
 
-    const handleDateSelect = (selectInfo) => {
+    const handleDateSelect = (selectInfo: { startStr: React.SetStateAction<string>; endStr: React.SetStateAction<string>; }) => {
         let copy = {
             start: selectInfo.startStr,
             end: selectInfo.endStr,
             type: "10",
         };
 
+        setStartDate(selectInfo.startStr); // Set startDate
+        setEndDate(selectInfo.endStr); // Set endDate
         setSelectedEvent(copy);
         setOpenDialog(true);
     };
 
-    const handleAddClick = async (e: { preventDefault: () => void; }) => {
-        e.preventDefault();
-        try {
-            const newPlan = {
-                startDate: new Date(selectedEventt.start),
-                endDate: new Date(selectedEventt.end),
-                startTime,
-                endTime,
-                description,
-                type,
-                meet,
-                address,
-                clientIds: [selectedClient],
-                userIds: selectedUser,
-                eventIds: [selectedEventt]
-            };
-    
-            console.log('New Event Data:', newPlan);
-            const headers = { 'Content-Type': 'application/json' };
-            const response = await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/plan/createPlan`, newPlan, { headers });
-    
-            const createdEvent = response.data.data;
-    
-            setEvents((prevEvents) => [
-                ...prevEvents,
-                {
-                    id: createdEvent._id,
-                    title: createdEvent.description,
-                    start: new Date(`${createdEvent.startDate}T${startTime}`),
-                    end: new Date(`${createdEvent.endDate}T${endTime}`),
-                    classNames: ['pinned-day'] // Ajoutez une classe personnalisée
-                },
-            ]);
-    
-            handleCloseModal();
-        } catch (error) {
-            console.error('Error creating event:', error);
-        }
+
+
+
+    const handleDateClick = (arg) => {
+        setStartDate(arg.date);
+        setEndDate(arg.date); // You can modify this if you want the end date to be different
+        setOpenDialog(true);  // Open the dialog to add a new plan
     };
-   
-    // function renderRows(arr){
-    //     arr.forEach(({id,todo,date})=>{
-    //         addEventListener({
-    //             id:id
-    //             title:todo,
-    //             start: date,
-    //         })
-    //     })
-    // }
-    
+
+
+
 
     return (
         <div>
+            <style>
+                {`
+                  
+                `}
+            </style>
+
             <FullCalendar
                 plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
                 initialDate={new Date()} // Date initiale épinglée
@@ -185,11 +342,11 @@ const CalendarComponent = () => {
                 selectMirror={true}
                 dayMaxEvents={true}
                 weekends={true}
-                events={events}
+                eventContent={renderEventContent}
+                events={calendarEvents}
                 eventClick={handleEventClick}
                 select={handleDateSelect}
-                className="custom-calendar"
-                
+                dateClick={handleDateClick}
             />
             <Dialog
                 open={openDialog}
@@ -206,159 +363,20 @@ const CalendarComponent = () => {
             >
                 <DialogTitle sx={{ textAlign: 'center' }}>Planification Information</DialogTitle>
                 <DialogContent>
-                    {selectedEvent ? (
-                        <Grid container spacing={2}>
-                            <Grid item xs={12} sm={6}>
-                                <TextField
-                                    label="Date de début"
-                                    type="date"
-                                    fullWidth
-                                    value={new Date(selectedEvent.start).toLocaleDateString('fr-CA')}
-                                    margin="normal"
-                                    InputLabelProps={{ shrink: true }}
-                                />
-                            </Grid>
-                            <Grid item xs={12} sm={6}>
-                                <TextField
-                                    label="Date de fin"
-                                    type="date"
-                                    fullWidth
-                                    value={new Date(selectedEvent.end).toLocaleDateString('fr-CA')}
-                                    margin="normal"
-                                    InputLabelProps={{ shrink: true }}
-                                />
-                            </Grid>
-                            <Grid item xs={12} sm={6}>
-                                <TextField
-                                    label="Heure de début"
-                                    type="time"
-                                    fullWidth
-                                    value={startTime}
-                                    onChange={(e) => setStartTime(e.target.value)}
-                                    margin="normal"
-                                    InputLabelProps={{ shrink: true }}
-                                />
-                            </Grid>
-                            <Grid item xs={12} sm={6}>
-                                <TextField
-                                    label="Heure de fin"
-                                    type="time"
-                                    fullWidth
-                                    value={endTime}
-                                    onChange={(e) => setEndTime(e.target.value)}
-                                    margin="normal"
-                                    InputLabelProps={{ shrink: true }}
-                                />
-                            </Grid>
-                            <Grid item xs={12}>
-                                <TextField
-                                    label="Description"
-                                    fullWidth
-                                    value={description}
-                                    onChange={(e) => setDescription(e.target.value)}
-                                    margin="normal"
-                                />
-                            </Grid>
-                            <Grid item xs={12} sm={6}>
-                                <FormControl fullWidth margin="normal">
-                                    <InputLabel>Client</InputLabel>
-                                    <Select
-                                        value={selectedClient}
-                                        label="Client"
-                                        onChange={(e) => setSelectedClient(e.target.value)}
-                                    >
-                                        {clients.map((client) => (
-                                            <MenuItem key={client._id} value={client._id}>{client.nom} {client.prenom}</MenuItem>
-                                        ))}
-                                    </Select>
-                                </FormControl>
-                            </Grid>
-                            <Grid item xs={12} sm={6}>
-                                <FormControl fullWidth margin="normal">
-                                    <InputLabel>Événement</InputLabel>
-                                    <Select
-                                        value={selectedEventt}
-                                        label="Événement"
-                                        onChange={(e) => setSelectedEventt(e.target.value)}
-                                    >
-                                        {event.map((event) => (
-                                            <MenuItem key={event._id} value={event._id}>{event.designationEv}</MenuItem>
-                                        ))}
-                                    </Select>
-                                </FormControl>
-                            </Grid>
-                            <Grid item xs={12}>
-                                <FormControl fullWidth margin="normal">
-                                    <InputLabel>Responsable</InputLabel>
-                                    <Select
-                                        multiple
-                                        value={selectedUser}
-                                        label="Responsable"
-                                        onChange={(e) => setSelectedUser(e.target.value)}
-                                        renderValue={(selected) => (
-                                            <div>
-                                                {selected.map((value) => {
-                                                    const user = users.find(user => user._id === value);
-                                                    return user ? `${user.firstname} ${user.lastname}, ` : null;
-                                                })}
-                                            </div>
-                                        )}
-                                    >
-                                        {users.map((user) => (
-                                            <MenuItem key={user._id} value={user._id}>
-                                                <Checkbox checked={selectedUser.indexOf(user._id) > -1} />
-                                                <ListItemText primary={`${user.firstname} ${user.lastname}`} />
-                                            </MenuItem>
-                                        ))}
-                                    </Select>
-                                </FormControl>
-                            </Grid>
-                            <Grid item xs={12} sm={6}>
-                                <FormControl fullWidth margin="normal">
-                                  
-                                      <InputLabel>Type</InputLabel>
-                                      <Select
-                                       label="Type"
-                                        value={type}
-                                        onChange={(e) => setType(e.target.value)}
-                                    >
-                                        <MenuItem value="meet">Meeting</MenuItem>
-                                        <MenuItem value="address">Sur site</MenuItem>
-                                    </Select>
-                                </FormControl>
-                            </Grid>
-                            {type === 'meet' && (
-                                <Grid item xs={12} sm={6}>
-                                    <TextField
-                                        label="Meet"
-                                        fullWidth
-                                        value={meet}
-                                        onChange={(e) => setMeet(e.target.value)}
-                                        margin="normal"
-                                    />
-                                </Grid>
-                            )}
-                            {type === 'address' && (
-                                <Grid item xs={12} sm={6}>
-                                    <TextField
-                                        label="Adresse"
-                                        fullWidth
-                                        value={address}
-                                        onChange={(e) => setAddress(e.target.value)}
-                                        margin="normal"
-                                    />
-                                </Grid>
-                            )}
-                        </Grid>
-                    ) : null}
+
+                    {!isUpdate ? (
+                        <AddPlan
+                            startDate={startDate}
+                            endDate={endDate}
+                            renderEventContent={renderEventContent}
+                        />
+                    ) : <UpdatePlan selectedPlan={selectedEvent} />}
                 </DialogContent>
-                <DialogActions   style={{ display: 'flex', justifyContent: 'center' }}>
-                    
-                    <Button onClick={handleAddClick} variant="contained" color="primary">
-                        Ajouter
-                    </Button>
-                    <Button onClick={handleCloseModal} color="error">Annuler</Button>
+
+                <DialogActions style={{ display: 'flex', justifyContent: 'center' }}>
+                    <Button onClick={handleCloseModal} color="warning">Annuler</Button>
                 </DialogActions>
+
             </Dialog>
         </div>
     );

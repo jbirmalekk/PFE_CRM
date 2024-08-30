@@ -2,6 +2,7 @@ import axios from 'axios';
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '@/store/store';
 import { UUID } from 'crypto';
+import Cookies from 'js-cookie';
 
 interface Client {
   _id: UUID;
@@ -26,7 +27,7 @@ interface Evenement {
   order: number;
 }
 
-interface CrmData {
+interface CrmListData {
   _id: UUID;
   Type: string;
   users: User[];
@@ -34,14 +35,35 @@ interface CrmData {
   evenements: Evenement[];
   date: Date;
   avancement: number;
+  startDate : Date;
+  endDate: Date;
+  startTime: Date;
+  endTime: Date;
+  description : string;
+  type: string;
+  meet: string;
+  address: string;
+
 }
 
 interface CrmState {
   loading: boolean;
-  id: UUID;
+  _id: UUID;
+  Type: string;
+  users: User[];
+  client: Client[];
+  evenements: Evenement[];
   date: Date;
   avancement: number;
-  crm: CrmData[];
+  startDate : Date;
+  endDate: Date;
+  startTime: Date;
+  endTime: Date;
+  description : string;
+  type: string;
+  meet: string;
+  address:string;
+  crm: [];
   error: string | null;
   openSnack: boolean;
   snackMsg: string;
@@ -50,15 +72,29 @@ interface CrmState {
 
 const initialState: CrmState = {
   loading: false,
-  id: "" as UUID,
+  _id: "" as UUID,
+  Type: '',
+  users: [],
+  client: [],
+  evenements: [],
   date: new Date(),
   avancement: 0,
+  startDate: new Date(),
+  endDate: new Date(),
+  startTime: new Date(),
+  endTime: new Date(),
+  description: '',
+  type: '',
+  meet: '',
+  address:'',
   crm: [],
   error: null,
   openSnack: false,
   snackMsg: '',
   updateSuccess: false,
+ 
 };
+
 
 export const fetchCrms = createAsyncThunk(
   'crm/fetchCrms',
@@ -81,18 +117,68 @@ export const fetchPlans = createAsyncThunk(
   'plan/fetchPlans',
   async () => {
     try {
-      const response = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/plan/`);
+      
+      const response = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/plan/`, {
+        headers: {
+          Authorization: `Bearer ${Cookies.get('token')}`,
+        },
+      });
+
 
       if (!response.data) {
-        throw new Error('Failed to fetch CRM data');
+        throw new Error('Failed to fetch plan data');
       }
-
       return response.data
     } catch (error) {
       throw error;
     }
   }
 );
+
+export const updatePlan = createAsyncThunk(
+  'plan/updatePlan',
+  async ({ planData, planId }: { planData: CrmState, planId: UUID }, thunkAPI) => {
+    try {
+      console.log('planData', planData)
+      const response = await axios.put(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/plan/updatePlan/${planId}`, planData , {
+        headers: {
+          Authorization: `Bearer ${Cookies.get('token')}`,
+        },
+      });
+
+      if (!response.data) {
+        throw new Error('Failed to update plan data');
+      }
+
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  }
+);
+
+export const fetchPlanDataById = createAsyncThunk(
+  'plan/fetchEventDataById',
+  async (planId: UUID, thunkAPI) => {
+    try {
+      const response = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/plan/${planId}`, {
+        headers: {
+          Authorization: `Bearer ${Cookies.get('token')}`,
+        },
+      });
+
+      if (!response.data) {
+        throw new Error('Failed to fetch plan data');
+      }
+
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  }
+);
+
+
 
 const crmSlice = createSlice({
   name: 'crm',
@@ -108,6 +194,7 @@ const crmSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      //get all crm
       .addCase(fetchCrms.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -120,7 +207,97 @@ const crmSlice = createSlice({
         state.loading = false;
         state.error = action.error.message || 'Failed to fetch CRM data';
         state.crm = [];
-      });
+      })
+      //get all plan
+      .addCase(fetchPlans.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchPlans.fulfilled, (state, action)  => {
+        state.loading = false;
+        state.crm = action.payload.data
+      })
+      .addCase(fetchPlans.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Failed to fetch plan data';
+        state.crm = [];
+      })
+      //update plan
+      .addCase(updatePlan.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(updatePlan.fulfilled, (state, action) => {
+        state.loading = false;
+        state.startDate = action.payload.data.startDate;
+        state.endDate = action.payload.data.endDate;
+        state.startTime =action.payload.data.startTime;
+        state.endTime = action.payload.data.endTime;
+        state.description = action.payload.data.description;
+        state.type = action.payload.data.type;
+        state.meet = action.payload.data.meet;
+        state.address = action.payload.data.address;
+        state.users = action.payload.data.userIds;
+        state.client = action.payload.data.clientIds;
+        state.evenements = action.payload.data.eventIds;
+        state.error = null;
+        state.updateSuccess = true;
+        state.openSnack = true;
+        
+      })
+      .addCase(updatePlan.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Failed to update plan data';
+        state.openSnack = true;
+       
+      })
+      //get by id plan  
+      .addCase(fetchPlanDataById.pending, (state) => {
+        state.loading = true;
+        state.startDate = new Date();
+        state.endDate = new Date();
+        state.startTime = new Date();
+        state.endTime = new Date();
+        state.description = "";
+        state.type = "";
+        state.meet = "";
+        state.address = "";
+        state.users = [];
+        state.client = []
+        state.evenements = [];
+        state.error = null
+      })
+      .addCase(fetchPlanDataById.fulfilled, (state, action) => {
+        state.loading = false;
+        state.startDate = action.payload.data.startDate;
+        state.endDate = action.payload.data.endDate;
+        state.startTime =action.payload.data.startTime;
+        state.endTime = action.payload.data.endTime;
+        state.description = action.payload.data.description;
+        state.type = action.payload.data.type;
+        state.meet = action.payload.data.meet;
+        state.address = action.payload.data.address;
+        state.users = action.payload.data.userIds;
+        state.client = action.payload.data.clientIds;
+        state.evenements = action.payload.data.eventIds;
+        state.error = null;
+      })
+      .addCase(fetchPlanDataById.rejected, (state, action) => {
+        state.loading = false;
+        state.startDate = new Date();
+        state.endDate = new Date();
+        state.startTime = new Date();
+        state.endTime = new Date();
+        state.description = "";
+        state.type = "";
+        state.meet = "";
+        state.address = "";
+        state.users = [];
+        state.client = []
+        state.evenements = [];
+        state.error = action.payload ? String(action.payload) : 'An error occurred'; // Utilisation de la valeur d'erreur renvoyée
+      })
+ 
   }
 });
 
