@@ -29,6 +29,7 @@
     "@mui/x-date-pickers": "^5.0.20",
     "@mui/x-tree-view": "^6.17.0",
     "@reduxjs/toolkit": "^2.2.3",
+    "@syncfusion/ej2-kanban": "^26.2.10",
     "@syncfusion/ej2-react-kanban": "^25.2.6",
     "@tabler/icons-react": "^2.39.0",
     "@types/react": "18.2.28",

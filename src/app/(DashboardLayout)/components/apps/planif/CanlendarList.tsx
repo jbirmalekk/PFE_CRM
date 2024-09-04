@@ -251,47 +251,51 @@ const CalendarComponent = () => {
     useEffect(() => {
         if (!selectedEvent) return
         console.log('selectedEvent', selectedEvent)
-    },[selectedEvent])
+    }, [selectedEvent])
+
     const renderEventContent = (eventInfo) => {
         let currentElement = calendarEvents.filter((event) => event.id == eventInfo.event.id)[0];
+        if (currentElement) {
+            console.log('currentElement render', currentElement)
+            const title = currentElement.description;
+            const startTime = new Date(currentElement.start).toLocaleTimeString('fr-CA', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
 
-        const title = currentElement.description;
-        const startTime = new Date(currentElement.start).toLocaleTimeString('fr-CA', {
-            hour: '2-digit',
-            minute: '2-digit'
-        });
-
-        return (
-            <div style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
-                {/* Adding the checkbox */}
-                <Tooltip
-                    title={
-                        <div>
-                            <div><strong>Event :</strong> {currentElement.description}</div>
-                        </div>
-                    }
-                    arrow
-                >
-                    <Chip
-                        style={{
-
-                            color: '#ffffff',           // White text color
-                            borderRadius: '0px',       // Rounded corners
-                            padding: '5px 10px'         // Padding inside the Chip
-                        }}
-                        className="text-truncate w-100"
-                        variant="filled"
-                        label={
-                            <div style={{ display: 'flex', alignItems: 'center', fontSize: '0.875rem', fontWeight: 'bold' }}>
-                                <span style={{ marginRight: '5px', color: '#FFD700' }}>{startTime}</span> {/* Gold color for time */}
-                                <span>{title}</span>
+            return (
+                <div style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+                    {/* Adding the checkbox */}
+                    <Tooltip
+                        title={
+                            <div>
+                                <div><strong>Event :</strong> {currentElement.description}</div>
                             </div>
                         }
-                        size="small"
-                    />
-                </Tooltip>
-            </div>
-        );
+                        arrow
+                    >
+                        <Chip
+                            style={{
+
+                                color: '#ffffff',           // White text color
+                                borderRadius: '0px',       // Rounded corners
+                                padding: '5px 10px'         // Padding inside the Chip
+                            }}
+                            className="text-truncate w-100"
+                            variant="filled"
+                            label={
+                                <div style={{ display: 'flex', alignItems: 'center', fontSize: '0.875rem', fontWeight: 'bold' }}>
+                                    <span style={{ marginRight: '5px', color: '#FFD700' }}>{startTime}</span> {/* Gold color for time */}
+                                    <span>{title}</span>
+                                </div>
+                            }
+                            size="small"
+                        />
+                    </Tooltip>
+                </div>
+            );
+        }
+
     };
 
     const handleDateSelect = (selectInfo: { startStr: React.SetStateAction<string>; endStr: React.SetStateAction<string>; }) => {
@@ -371,11 +375,14 @@ const CalendarComponent = () => {
                             renderEventContent={renderEventContent}
                         />
                     ) : <UpdatePlan selectedPlan={selectedEvent} />}
+                    <DialogActions style={{ display: 'flex', justifyContent: 'center' }}>
+                       <Button onClick={handleCloseModal} color="warning">Annuler</Button>
+                    </DialogActions>
                 </DialogContent>
 
-                <DialogActions style={{ display: 'flex', justifyContent: 'center' }}>
+                {/* <DialogActions style={{ display: 'flex', justifyContent: 'center' }}>
                     <Button onClick={handleCloseModal} color="warning">Annuler</Button>
-                </DialogActions>
+                </DialogActions> */}
 
             </Dialog>
         </div>

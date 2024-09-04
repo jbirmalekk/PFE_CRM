@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
+// import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 import Modal from '@mui/material/Modal';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 import Select from '@mui/material/Select';
@@ -13,7 +12,20 @@ import { fetchClients, selectClients } from '@/store/apps/client/ClientSlice';
 import { fetchUsers, selectUsers } from '@/store/apps/user/UserSlice';
 import { fetchCrms, selectCrm } from '@/store/apps/crm/CrmSlice';
 import KanbanCard from './kanbanCard';
+import { headersKanban, data } from "./data";
+import { extend, addClass, registerLicense } from "@syncfusion/ej2-base";
+import { Card, CardContent, Typography, Box } from '@mui/material';
+import { makeStyles } from '@mui/styles';
+import DeleteIcon from '@mui/icons-material/Delete';
 
+import {
+  KanbanComponent,
+  ColumnsDirective,
+  ColumnDirective,
+} from "@syncfusion/ej2-react-kanban";
+registerLicense(
+  "ORg4AjUWIQA/Gnt2U1hhQlJBfVddXGpWfFN0QXNRdV1yflFGcC0sT3RfQFljTnxTdk1nXnxXd3BQRQ=="
+);
 const CrmList = () => {
   const dispatch = useDispatch();
   const events = useSelector(selectEvents);
@@ -28,6 +40,43 @@ const CrmList = () => {
   const [selectedDate, setSelectedDate] = useState('');
   const [crmData, setCrmData] = useState([]);
   const [columns, setColumns] = useState({});
+  
+  const useStyles = makeStyles({
+  card: {
+    border: '1px solid #ddd',
+    borderRadius: '8px',
+    height: '150px',
+    width: '235px',
+    position: 'relative',
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    padding: '0',
+    boxSizing: 'border-box',
+    backgroundColor: '#fff',
+  },
+  strip: {
+    width: '8px',
+    backgroundColor: '#2196F3',
+    borderTopLeftRadius: '8px',
+    borderBottomLeftRadius: '8px',
+  },
+  cardContent: {
+    padding: '16px',
+    flex: '1',
+  },
+  chipContainer: {
+    display: 'flex',
+    gap: '4px',
+    marginTop: '8px',
+  },
+  lowPriority: {
+    backgroundColor: '#2196F3',
+  },
+  highPriority: {
+    backgroundColor: '#9C27B0',
+  },
+})
 
   useEffect(() => {
     const fetchClient = async () => {
@@ -85,18 +134,10 @@ const CrmList = () => {
     }
   }, [events]);
 
-  const onDragEnd = (result) => {
-    if (!result.destination) {
-      return;
-    }
-
-    const updatedEvents = Array.from(events);
-    const [movedEvent] = updatedEvents.splice(result.source.index, 1);
-    updatedEvents.splice(result.destination.index, 0, movedEvent);
-
-    // Dispatch an action to update the events in the Redux store
-    // dispatch(updateEvents(updatedEvents));
-  };
+  useEffect(() => {
+    if (!crmData) return
+    console.log('crmData', crmData)
+  }, [crmData])
 
   const openModal = () => {
     setModalIsOpen(true);
@@ -130,139 +171,128 @@ const CrmList = () => {
       console.error('Error during registration:', error);
     }
   };
-  useEffect(() => {
-    if (!crmData) return;
-    if (!crmData.length) return;
-    if (!events) return;
   
-    console.log('crmData', crmData);
-  
-    let columnState = {}; // Initialize as an object, not an array
-  
-    // Create a column for clients
-    const clientsCrm = crmData.filter(crm => !crm.crm || crm.crm.length === 0);
+  const handleDeleteClick = async (crmId: { id: any; }) => {
+    console.log('crmId', crmId)
 
-    columnState["clients"] = {
-      id: 'clients',
-      title: 'Clients',
-      clients: clientsCrm.map(client => ({
-        ...client,
-        events: client.evenements ? client.evenements.map(event => event._id) : [] // Store event IDs for linking, ensure evenements exists
-      }))
-    };
-  
-     const eventsByDesignation = events.reduce((acc, event) => {
-      if (!acc[event.designationEv]) {
-        acc[event.designationEv] = [];
-      }
-      acc[event.designationEv].push(event);
-      return acc;
-    }, {});
+    try {
+        await axios.delete(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/plan/deletePlan/${crmId}`)
+            .then(response => {
+                console.log('Event deleted successfully');
+                //fetchPlan();
+            })
+            .catch(error => {
+                console.error('Error deleting event:', error);
 
-    for (const [designation, eventsArray] of Object.entries(eventsByDesignation)) {
-      columnState[designation] = {
-        id: designation,
-        title: designation,
-        cards: eventsArray.map(event => ({
-          ...event,
-          client: clients.find(client => client._id === event.clientId),
-          user: users.find(user => user._id === event.userId),
-          createdAt: new Date(event.createdAt).toLocaleDateString(),
-        }))
-      };
+            });
+    } catch (error) {
+        console.error('Unexpected error:', error);
     }
-  
-    setColumns(columnState);
-  
-  }, [crmData, events]);
-  
+
+};
+
+  function cardTemplate(props) {
+    const classes = useStyles();
+
+    return (
+      <>
+        {props.client && props.client.length != null ? (
+          <Card className={classes.card}>
+            <div className={`${classes.strip}`} />
+            <CardContent className={classes.cardContent}>
+                  {/* <Typography variant="h6">  {props.client[0]._id}</Typography> */}
+                  {/* <Typography variant="body2">Télèphone: {props.client[0].telephone}</Typography>
+                  <Typography variant="body2">Entreprise: {props.client[0].entreprise}</Typography> */}
+                  <Typography variant="body2">Responsable: {props.users[0].firstname} {props.users[0].lastname} </Typography>
+                  <Typography variant="body2">Date: {props.date}</Typography>
+                  <Typography variant="body2">Avencement: {props.evenements[0].avancement} %</Typography>
+                  <div >
+                    <DeleteIcon onClick={() => handleDeleteClick(props._id)}  style={{ color: 'red' }} />
+                  </div>
+
+            </CardContent>
+          </Card>
+        )
+          : <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+            <Button variant="contained" onClick={openModal}>
+          Create
+        </Button></div>}
+      </>
+
+      //   <table className="card-template-wrap">
+      //     <tbody>
+      //       <tr>
+      //         <td className="CardHeader">Id:</td>
+      //         <td>{props._id}</td>
+      //       </tr>
+      //       <tr>
+      //         <td className="CardHeader">UserName:</td>
+      //         <td>{props.client[0].nom} {props.client[0].prenom}</td>
+      //       </tr>
+      //       <tr>
+      //         <td className="CardHeader">Priority:</td>
+      //         <td>{props.Priority}</td>
+      //       </tr>
+      //       <tr>
+      //         <td className="CardHeader">Summary:</td>
+      //         <td>{props.Summary}</td>
+      //       </tr>
+      //     </tbody>
+      //   </table>
+      // ) : (
+      //   ""
+      // )}
+
+    );
+  }
 
   useEffect(() => {
-    if (!columns) return;
-    console.log('columns', columns);
-  }, [columns]);
-
+    console.log('data', data)
+  }, [data])
   return (
     <div>
       <div style={{ marginBottom: '16px' }}>
         <Button variant="contained" onClick={openModal}>
-          +
+          Create CRM
         </Button>
       </div>
-
-      
-      <DragDropContext onDragEnd={onDragEnd}>
-        <div style={{ display: 'flex' }}>
-          {Object.entries(columns).map(([columnId, column]) => (
-            <div key={column.id} style={{ margin: 8 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <h2>{column.title}</h2>
-              </div>
-              <Droppable droppableId={column.id}>
-                {(provided) => (
-                  <div
-                    ref={provided.innerRef}
-                    {...provided.droppableProps}
-                    style={{
-                      background: '#f2f2f2',
-                      padding: 8,
-                      width: 250,
-                      minHeight: 500,
-                    }}
-                  >
-                    {columnId === 'clients' ? (
-                      column.clients.map((client, index) => (
-                        <Draggable key={client._id} draggableId={client._id} index={index}>
-                          {(provided) => (
-                            <div
-                              ref={provided.innerRef}
-                              {...provided.draggableProps}
-                              {...provided.dragHandleProps}
-                              style={{
-                                userSelect: 'none',
-                                margin: '0 0 8px 0',
-                                ...provided.draggableProps.style,
-                              }}
-                            >
-                              <KanbanCard client={client} events={client.events} />
-                            </div>
-                          )}
-                        </Draggable>
-                      ))
-                    ) : (
-                      column.cards.map((event, index) => (
-                        <Draggable key={event._id} draggableId={event._id} index={index}>
-                          {(provided) => (
-                            <div
-                              ref={provided.innerRef}
-                              {...provided.draggableProps}
-                              {...provided.dragHandleProps}
-                              style={{
-                                userSelect: 'none',
-                                margin: '0 0 8px 0',
-                                ...provided.draggableProps.style,
-                              }}
-                            >
-                              <KanbanCard event={event} />
-                            </div>
-                          )}
-                        </Draggable>
-                      ))
-                    )}
-                    {provided.placeholder}
-                  </div>
-                )}
-              </Droppable>
-            </div>
-          ))}
-        </div>
-      </DragDropContext>
-
-
- 
+      {crmData.length > 0 && events.length > 0 ? (
+        <KanbanComponent
+          id="kanban"
+          keyField="designationEv"
+          dataSource={crmData}
+          cardSettings={{
+            contentField: "Summary",
+            headerField: "designationEv",
+            template: cardTemplate.bind(this),
+          }}
+          swimlaneSettings={{ keyField: "client_id", textField: "client_name" }}
+        >
+          <ColumnsDirective>
+            {events.map((header, index) => (
+              <ColumnDirective
+                key={index}
+                headerText={header.designationEv}
+                keyField={header.designationEv}
+              />
+            ))}
+          </ColumnsDirective>
+        </KanbanComponent>
+      ) : ""}
       <Modal open={modalIsOpen} onClose={closeModal}>
-        <Box sx={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 400, bgcolor: 'background.paper', boxShadow: 24, p: 4 }}>
-          <h2>Ajouter Client</h2>
+        <Box
+          sx={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: 400,
+            bgcolor: 'background.paper',
+            boxShadow: 24,
+            p: 4,
+          }}
+        >
+          <h2 style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>Ajouter Client</h2>
           <form>
             <div style={{ marginBottom: '16px' }}>
               <label style={{ display: 'block', marginBottom: '8px' }}>Client</label>

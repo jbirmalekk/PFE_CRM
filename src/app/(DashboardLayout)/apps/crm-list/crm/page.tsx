@@ -19,7 +19,7 @@ const Clients = () => {
   return (
     <PageContainer title="Search Table" description="this is Search Table">
       {/* breadcrumb */}
-      <Breadcrumb title="Crm  List" items={BCrumb} />
+      <Breadcrumb title="Crm  Kanban" items={BCrumb} />
       {/* end breadcrumb */}
       <Box>
         
