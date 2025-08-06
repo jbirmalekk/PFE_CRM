@@ -172,11 +172,11 @@ const CrmList = () => {
     }
   };
   
-  const handleDeleteClick = async (crmId: { id: any; }) => {
-    console.log('crmId', crmId)
+  const handleDeleteClick = async (crmIdd: { id: any; }) => {
+    console.log('crmId', crmIdd)
 
     try {
-        await axios.delete(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/plan/deletePlan/${crmId}`)
+        await axios.delete(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/plan/deletePlan/${crmIdd}`)
             .then(response => {
                 console.log('Event deleted successfully');
                 //fetchPlan();
